@@ -929,6 +929,8 @@ html.modal-open,body.modal-open{overflow:hidden}
 #authMsg.erro{color:#ff9aa8}#authMsg.ok{color:#9be3b0}
 #authUserBtn{display:none;align-items:center;gap:6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #authLogoutBtn{display:none}
+#authUserNome{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1200px){#authUserNome,#authLogoutBtn span{display:none}}
 </style>
 </head>
 <body>
@@ -963,7 +965,7 @@ html.modal-open,body.modal-open{overflow:hidden}
         </nav>
         <div class="appbar-right">
             <button class="tb-btn" id="authUserBtn" title="Clique para mudar o nome do seu perfil"><i class="far fa-user"></i><span id="authUserNome"></span></button>
-            <button class="tb-btn" id="authLogoutBtn" title="Sair da conta"><i class="fas fa-right-from-bracket"></i> Sair</button>
+            <button class="tb-btn" id="authLogoutBtn" title="Sair da conta"><i class="fas fa-right-from-bracket"></i><span>Sair</span></button>
             <div class="hist-btns">
                 <button id="btnUndo" onclick="undoAction()" disabled title="Desfazer (Ctrl+Z)"><i class="fas fa-rotate-left"></i><span>Desfazer</span></button>
                 <button id="btnRedo" onclick="redoAction()" disabled title="Refazer (Ctrl+Y)"><i class="fas fa-rotate-right"></i><span>Refazer</span></button>
@@ -1177,10 +1179,14 @@ html.modal-open,body.modal-open{overflow:hidden}
 
 <div class="menu-panel" id="menuArquivo">
     <div class="mi-pair">
+        <button class="mi-card" onclick="salvarNuvem(false)"><b><i class="fas fa-cloud-arrow-up"></i>Salvar na nuvem</b><small>Guarda na sua conta, em qualquer aparelho.</small></button>
+        <button class="mi-card" onclick="abrirModalNuvem()"><b><i class="fas fa-cloud"></i>Minhas tabelas</b><small>Abre as tabelas guardadas na nuvem.</small></button>
+    </div>
+    <div class="mi-pair">
         <button class="mi-card" onclick="saveToRecent()"><b><i class="far fa-floppy-disk"></i>Salvar neste dispositivo</b><small>Salva a tabela apenas neste navegador.</small></button>
         <button class="mi-card" onclick="exportFile()"><b><i class="fas fa-file-arrow-down"></i>Exportar arquivo</b><small>Baixa um arquivo para guardar ou enviar.</small></button>
     </div>
-    <div class="mi-note"><i class="fas fa-circle-info"></i><span>Salvar neste dispositivo não é salvar na nuvem: o TabeLaLa não tem banco de dados. Para ter um backup de verdade, exporte o arquivo.</span></div>
+    <div class="mi-note"><i class="fas fa-circle-info"></i><span>Salvar neste dispositivo guarda só neste navegador. Para ter a tabela em qualquer aparelho, use Salvar na nuvem.</span></div>
     <div class="mi-sep"></div>
     <button class="mi" onclick="document.getElementById('importInput').click()"><i class="fas fa-file-arrow-up"></i>Importar arquivo</button>
     <button class="mi" onclick="openRecentModal()"><i class="fas fa-clock-rotate-left"></i>Tabelas recentes</button>
@@ -1421,6 +1427,18 @@ html.modal-open,body.modal-open{overflow:hidden}
 </div>
 
 <!-- Modal das Tabelas Recentes -->
+<div id="cloudModal" class="modal">
+    <div class="modal-content">
+        <h2>Minhas tabelas na nuvem</h2>
+        <p class="recent-intro">Estas tabelas ficam guardadas na sua conta e aparecem em qualquer aparelho em que você entrar.</p>
+        <div id="cloudList" class="recent-list"></div>
+        <div class="modal-actions">
+            <button class="modal-btn" onclick="salvarNuvem(true)"><i class="fas fa-cloud-arrow-up"></i> Salvar a tabela atual como nova</button>
+            <button class="modal-btn modal-btn-secondary" onclick="fecharModalNuvem()"><i class="fas fa-times"></i> Fechar</button>
+        </div>
+    </div>
+</div>
+
 <div id="recentModal" class="modal">
     <div class="modal-content">
         <h2>Tabelas Recentes</h2>
@@ -1825,6 +1843,7 @@ html.modal-open,body.modal-open{overflow:hidden}
     function resetToDefault() {
         if (confirm("Isso apagará sua tabela atual e voltará para a configuração padrão. Deseja continuar?")) {
             localStorage.removeItem('tabeLaLaData');
+            localStorage.removeItem('tabeLaLaCloudId');
             location.reload();
         }
     }
@@ -2961,7 +2980,7 @@ window.addEventListener('load', () => setTimeout(() => { setHeaderMode($('header
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAhz6_2XDml-jtJwFlLZDYgAGOQQFk1JXQ",
@@ -3048,6 +3067,91 @@ $('authUserBtn').addEventListener('click', async () => {
   } catch (e) { alert('Não foi possível salvar o nome agora.'); }
 });
 
+
+// ===== Tabelas na nuvem =====
+const KCID = 'tabeLaLaCloudId';
+function cid() { const u = auth.currentUser; if (!u) return null; const v = localStorage.getItem(KCID) || ''; return v.indexOf(u.uid + ':') === 0 ? v.slice(u.uid.length + 1) : null; }
+function setCid(id) { const u = auth.currentUser; if (!u) return; try { if (id) localStorage.setItem(KCID, u.uid + ':' + id); else localStorage.removeItem(KCID); } catch (e) {} }
+function nomeAtual() { let n = document.getElementById('customTitle').textContent.replace(/\s+/g, ' ').trim(); if (!n) n = 'Tabela sem título'; if (n.length > 60) n = n.slice(0, 57) + '...'; return n; }
+function colNuvem() { return collection(db, 'users', auth.currentUser.uid, 'tabelas'); }
+
+window.salvarNuvem = async function (nova) {
+  const u = auth.currentUser;
+  if (!u) { alert('Entre na sua conta primeiro.'); return; }
+  let data;
+  try { data = JSON.stringify(window.buildTableData()); } catch (e) { alert('Não foi possível ler a tabela.'); return; }
+  if (new Blob([data]).size > 900000) { alert('Esta tabela é grande demais para ser salva na nuvem por enquanto (costuma ser por causa de imagens). Use "Exportar arquivo" para guardá-la.'); return; }
+  let id = nova ? null : cid();
+  if (id && !confirm('Você abriu esta tabela da nuvem. OK = atualizar a tabela salva. Cancelar = salvar como uma nova.')) id = null;
+  const agora = new Date().toISOString();
+  const col = colNuvem();
+  try {
+    let feito = false;
+    if (id) {
+      try { await updateDoc(doc(col, id), { nome: nomeAtual(), data: data, atualizadoEm: agora }); feito = true; alert('Tabela atualizada na nuvem!'); }
+      catch (e) { if (e.code !== 'not-found') throw e; }
+    }
+    if (!feito) {
+      const r = await addDoc(col, { nome: nomeAtual(), data: data, pastaId: null, criadoEm: agora, atualizadoEm: agora });
+      setCid(r.id);
+      alert('Tabela salva na nuvem!');
+    }
+    if (document.getElementById('cloudModal').style.display === 'flex') await renderNuvem();
+  } catch (e) { alert('Não foi possível salvar agora. Verifique a internet e tente de novo.'); }
+};
+
+async function renderNuvem() {
+  const box = document.getElementById('cloudList');
+  box.innerHTML = '';
+  const aviso = (t) => { const p = document.createElement('p'); p.className = 'recent-empty'; p.textContent = t; box.appendChild(p); };
+  let itens = [];
+  try {
+    const snap = await getDocs(query(colNuvem(), orderBy('atualizadoEm', 'desc')));
+    snap.forEach(d => itens.push({ id: d.id, ...d.data() }));
+  } catch (e) { aviso('Não foi possível carregar suas tabelas agora. Verifique a internet.'); return; }
+  if (!itens.length) { aviso('Você ainda não salvou nenhuma tabela na nuvem. Use "Salvar na nuvem" no menu Arquivo.'); return; }
+  itens.forEach(function (item) {
+    const row = document.createElement('div'); row.className = 'recent-item';
+    const info = document.createElement('div'); info.className = 'recent-info';
+    const n = document.createElement('div'); n.className = 'recent-name'; n.textContent = item.nome;
+    const dt = document.createElement('div'); dt.className = 'recent-date';
+    dt.textContent = 'Atualizada em ' + new Date(item.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    info.appendChild(n); info.appendChild(dt); row.appendChild(info);
+    const acoes = document.createElement('div'); acoes.className = 'recent-actions';
+    const ab = document.createElement('button'); ab.className = 'modal-btn recent-open'; ab.innerHTML = '<i class="fas fa-pen"></i> Abrir';
+    ab.onclick = function () { abrirNuvem(item); };
+    const ex = document.createElement('button'); ex.className = 'modal-btn recent-del'; ex.innerHTML = '<i class="fas fa-trash"></i> Excluir';
+    ex.onclick = async function () {
+      if (!confirm('Excluir esta tabela da nuvem? Não dá para desfazer.')) return;
+      try { await deleteDoc(doc(colNuvem(), item.id)); if (cid() === item.id) setCid(null); } catch (e) { alert('Não foi possível excluir agora.'); }
+      renderNuvem();
+    };
+    acoes.appendChild(ab); acoes.appendChild(ex); row.appendChild(acoes); box.appendChild(row);
+  });
+}
+
+function abrirNuvem(item) {
+  if (!confirm('Abrir esta tabela vai substituir a tabela que está na tela agora. Se quiser guardar a atual, salve antes. Deseja continuar?')) return;
+  try {
+    localStorage.removeItem('tabeLaLaData');
+    localStorage.setItem('tabeLaLaData', item.data);
+    setCid(item.id);
+    location.reload();
+  } catch (e) {
+    document.getElementById('editableTable').classList.remove('jane-austen-mode');
+    if (window.loadPersistedData(item.data)) { setCid(item.id); fecharNuvem(); }
+    else alert('Não foi possível abrir essa tabela.');
+  }
+}
+function fecharNuvem() { document.getElementById('cloudModal').style.display = 'none'; }
+window.fecharModalNuvem = fecharNuvem;
+window.abrirModalNuvem = async function () {
+  if (!auth.currentUser) { alert('Entre na sua conta primeiro.'); return; }
+  document.getElementById('cloudModal').style.display = 'flex';
+  document.getElementById('cloudList').innerHTML = '<p class="recent-empty">Carregando...</p>';
+  await renderNuvem();
+};
+
 onAuthStateChanged(auth, async (user) => {
   if (user) {
     $('authOverlay').hidden = true;
@@ -3072,6 +3176,7 @@ onAuthStateChanged(auth, async (user) => {
 </script>
 </body>
 </html>
+
 
 
 
