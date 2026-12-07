@@ -1197,25 +1197,34 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
 .ap-cores button.on{box-shadow:0 0 0 2px var(--ink)}
 .ap-livre{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:.82rem}
 .ap-livre input{width:46px;height:32px;padding:0;border:1px solid var(--ui-line);border-radius:8px;background:none;cursor:pointer}
-/* cadernos compactos */
-#cadView .cv-body:not(.fc){flex:0 1 auto;grid-template-columns:200px minmax(0,1fr);grid-template-rows:minmax(0,1fr);width:calc(100% - 28px);max-width:980px;margin:18px auto;background:var(--cart);border:1px solid var(--ui-line);border-radius:18px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.07)}
-.cv-body:not(.fc) #cvTree{padding:12px 8px;border-right:1px solid var(--ui-line)}
-.cv-body:not(.fc) .cv-main{padding:14px 16px}
-.cv-body:not(.fc) .cv-nav{margin-bottom:10px}
-.cv-body:not(.fc) .cv-estante{grid-template-columns:minmax(0,1fr);gap:8px;margin:0}
-.cv-body:not(.fc) .cv-item{box-shadow:none;border-radius:4px 12px 12px 4px}
-.cv-body:not(.fc) .cv-row{padding:10px 12px}
-.cv-body:not(.fc) .cv-ico{width:34px;height:34px;border-radius:9px}
-.cv-body:not(.fc) .cv-rot{font-size:1.15rem;margin:10px 2px 8px}
-.cv-body:not(.fc) .cv-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:0}
-.cv-body:not(.fc) .cv-card{box-shadow:none;border-radius:12px}
-.cv-body:not(.fc) .cv-empty{margin:0;padding:22px 14px}
-@media (max-width:800px){
-#cadView .cv-body:not(.fc){grid-template-columns:minmax(0,1fr);width:calc(100% - 16px);margin:8px auto}
-.cv-body:not(.fc) .cv-main{padding:12px 10px}
-.cv-body:not(.fc) .cv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+/* cadernos em tela cheia */
 #cadView #cvTree{background:var(--cart)}
+.cv-body:not(.fc){grid-template-columns:290px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.cv-body:not(.fc) #cvTree{padding:16px 10px 40px;border-right:1px solid var(--ui-line)}
+.cv-body:not(.fc) .cv-main{padding:20px 28px calc(60px + env(safe-area-inset-bottom,0px))}
+.cv-body:not(.fc) :is(.cv-nav,#cloudList){max-width:none}
+.tree-it{gap:8px}
+.tree-seta{flex:none;width:18px;height:20px;border:0;background:none;padding:0;color:var(--ui-muted);cursor:pointer;font-size:.65rem}
+.tree-seta.nada{visibility:hidden}
+.tree-it.tab{font-size:.82rem;color:var(--ui-muted)}
+.cv-body:not(.fc) .cv-estante{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.cv-body:not(.fc) .cv-item{border-left-width:12px;border-radius:6px 18px 18px 6px}
+.cv-body:not(.fc) .cv-row{min-height:130px;padding:20px;gap:18px}
+.cv-body:not(.fc) .cv-ico{width:64px;height:64px;border-radius:16px;font-size:1.6rem}
+.cv-body:not(.fc) .cv-nome{font-size:1.6rem;white-space:normal;overflow-wrap:anywhere}
+.cv-body:not(.fc) .cv-sub{font-size:.85rem}
+.cv-body:not(.fc) .cv-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px}
+.cv-body:not(.fc) .cv-card-nome{font:600 1.35rem var(--ui-serif);white-space:normal;overflow-wrap:anywhere}
+.pv{height:340px;position:relative;overflow:hidden;background:#fff;pointer-events:none;border-bottom:1px solid var(--ui-line)}
+.pv-escala{position:absolute;left:0;top:0;width:max-content;transform-origin:0 0}
+@media (max-width:800px){
+.cv-body:not(.fc){grid-template-columns:minmax(0,1fr)}
+.cv-body:not(.fc) .cv-main{padding:14px 12px calc(80px + env(safe-area-inset-bottom,0px))}
+.cv-body:not(.fc) .cv-estante{grid-template-columns:minmax(0,1fr);gap:12px}
+.cv-body:not(.fc) .cv-row{min-height:0;padding:16px}
+.cv-body:not(.fc) .cv-grid{grid-template-columns:minmax(0,1fr)}
+.pv{height:250px}
+}
 
 </style>
 </head>
@@ -3591,10 +3600,10 @@ function painelAcoes(acoes) {
   return ac;
 }
 // Cartão com miniatura, para as tabelas (cadernos e baralhos)
-function cartaoTab(nome, sub, dataStr, cacheObj, aoAbrir, acoes) {
+function cartaoTab(nome, sub, dataStr, cacheObj, aoAbrir, acoes, grande) {
   const box = document.createElement('div'); box.className = 'cv-card';
   const topo = document.createElement('div'); topo.className = 'cv-card-topo'; topo.onclick = aoAbrir;
-  let mini = cacheObj && cacheObj._mini;
+  let mini = grande ? previaGrande(dataStr || '{}') : cacheObj && cacheObj._mini;
   if (!mini) { mini = window.criarMiniatura(dataStr || '{}'); if (cacheObj) cacheObj._mini = mini; }
   topo.appendChild(mini); box.appendChild(topo);
   const info = document.createElement('div'); info.className = 'cv-card-info'; info.onclick = aoAbrir; info.style.cursor = 'pointer';
@@ -3608,17 +3617,54 @@ function cartaoTab(nome, sub, dataStr, cacheObj, aoAbrir, acoes) {
   }
   return box;
 }
+const pastasFechadas = new Set();
 function renderArvore() {
   const t = document.getElementById('cvTree'); t.innerHTML = '';
-  const no = (id, nome, nivel, ico) => {
+  const no = (id, nome, nivel, ico, temFilhos) => {
     const d = document.createElement('div'); d.className = 'tree-it' + ((pastaAtual || null) === id ? ' sel' : '');
-    d.style.paddingLeft = (10 + nivel * 16) + 'px'; d.innerHTML = icone(ico) + '<span></span>'; d.lastChild.textContent = nome; d.title = nome;
-    d.onclick = () => { pastaAtual = id; moverItem = null; render(); };
+    d.style.paddingLeft = (4 + nivel * 16) + 'px'; d.title = nome;
+    const seta = document.createElement('button'); seta.type = 'button'; seta.className = 'tree-seta' + (temFilhos ? '' : ' nada');
+    seta.innerHTML = icone(pastasFechadas.has(id) ? 'chevron-right' : 'chevron-down'); seta.setAttribute('aria-label', 'Abrir ou recolher');
+    seta.onclick = ev => { ev.stopPropagation(); if (pastasFechadas.has(id)) pastasFechadas.delete(id); else pastasFechadas.add(id); renderArvore(); };
+    d.appendChild(seta); d.insertAdjacentHTML('beforeend', icone(ico) + '<span></span>'); d.lastChild.textContent = nome;
+    d.onclick = () => { pastaAtual = id; moverItem = null; pastasFechadas.delete(id); render(); };
     t.appendChild(d);
   };
-  no(null, 'Início', 0, 'house');
-  const rec = (pai, nivel) => cacheP.filter(p => (p.paiId || null) === pai).sort(ordena).forEach(p => { no(p.id, p.nome, nivel, nivel === 1 ? 'book' : 'folder'); if (nivel < 9) rec(p.id, nivel + 1); });
+  const folha = (tb, nivel) => {
+    const d = document.createElement('div'); d.className = 'tree-it tab'; d.style.paddingLeft = (4 + nivel * 16) + 'px'; d.title = tb.nome;
+    d.innerHTML = '<span class="tree-seta nada"></span>' + icone('table') + '<span></span>'; d.lastChild.textContent = tb.nome;
+    d.onclick = () => escolhaPara ? escolherTabela(tb) : abrirNuvem(tb);
+    t.appendChild(d);
+  };
+  const tabelasDe = id => cacheT.filter(x => (x.pastaId || null) === id).sort(ordena);
+  no(null, 'Início', 0, 'house', false);
+  const rec = (pai, nivel) => {
+    cacheP.filter(p => (p.paiId || null) === pai).sort(ordena).forEach(p => {
+      const tem = cacheP.some(q => q.paiId === p.id) || cacheT.some(x => x.pastaId === p.id);
+      no(p.id, p.nome, nivel, nivel === 1 ? 'book' : 'folder', tem);
+      if (nivel < 9 && !pastasFechadas.has(p.id)) rec(p.id, nivel + 1);
+    });
+    tabelasDe(pai).forEach(x => folha(x, nivel));
+  };
   rec(null, 1);
+}
+// Prévia grande: a tabela inteira, com as cores dela, encaixada no cartão.
+let nPrevia = 0;
+function previaGrande(dataStr) {
+  const box = document.createElement('div'); box.className = 'pv';
+  try {
+    const folha = montaTabela(dataStr).folha, css = folha.querySelector('style');
+    if (css) { const u = 'pv' + (++nPrevia); folha.classList.add(u); css.textContent = css.textContent.split('.es-folha').join('.es-folha.' + u); }
+    const esc = document.createElement('div'); esc.className = 'pv-escala'; esc.appendChild(folha); box.appendChild(esc);
+    if (folha.style.background) box.style.background = folha.style.background;
+    const ajusta = () => {
+      const W = esc.offsetWidth, H = esc.offsetHeight, w = box.clientWidth, h = box.clientHeight; if (!W || !H || !w) return;
+      const s = Math.min(w / W, h / H, 2);
+      esc.style.transform = 'translate(' + (w - W * s) / 2 + 'px,' + (h - H * s) / 2 + 'px) scale(' + s + ')';
+    };
+    const ro = new ResizeObserver(ajusta); ro.observe(box); ro.observe(esc);
+  } catch (e) { return window.criarMiniatura(dataStr); }
+  return box;
 }
 window.subirNivel = function () {
   if (abaAtual === 'f') { if (est) { est = null; render(); return; } if (mont) { mont = null; render(); return; } const dk = (cacheD || []).find(x => x.id === deckAtual); deckAtual = dk ? paiDe(dk) : null; render(); return; }
@@ -3667,7 +3713,7 @@ function render() {
     tabs.forEach(t => {
       const sub = 'Atualizada em ' + new Date(t.atualizadoEm).toLocaleDateString('pt-BR');
       grade.appendChild(cartaoTab(t.nome, sub, t.data, t, () => escolhaPara ? escolherTabela(t) : abrirNuvem(t),
-        escolhaPara ? [] : [['Mover', () => { moverItem = t; render(); }], ['Excluir', () => excluirTabela(t), true]]));
+        escolhaPara ? [] : [['Mover', () => { moverItem = t; render(); }], ['Excluir', () => excluirTabela(t), true]], true));
     });
     box.appendChild(grade);
   }
