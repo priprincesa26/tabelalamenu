@@ -933,11 +933,20 @@ html.modal-open,body.modal-open{overflow:hidden}
 #authUserBtn{display:none;align-items:center;gap:6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #authLogoutBtn{display:none}
 
-.fc-hid{background:#6b5f85!important;background-image:none!important;color:transparent!important;user-select:none}
 .fc-hid *{visibility:hidden}
-.fc-alvo{box-shadow:inset 0 0 0 3px #e0a100}
-.fc-alvo.fc-hid{background:#e0a100!important;position:relative}
-.fc-alvo.fc-hid::after{content:'?';visibility:visible;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#1f1d24;font-weight:800;font-size:1.2rem}
+.fc-alvo{box-shadow:inset 0 0 0 3px var(--mascara-alvo,#e0a100)}
+.fc-alvo.fc-hid::after{content:'?';visibility:visible;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mascara-alvo-tx,#1f1d24);font-weight:800;font-size:1.3rem}
+.es-vista{overflow:auto;border:1px solid var(--ui-line);border-radius:10px;background:#fff;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;--mascara:#6b5f85;--mascara-alvo:#e0a100;--mascara-alvo-tx:#1f1d24}
+.es-ext{position:relative}
+.es-escala{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content}
+.es-folha{padding:14px 16px;text-align:center}
+.es-folha table{margin:0 auto}
+.es-zoom,.es-cores{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.es-cores{font-size:.82rem;color:var(--ui-muted);gap:14px}
+.es-cores input{width:36px;height:30px;padding:0;border:1px solid var(--ui-line);border-radius:6px;background:#fff;vertical-align:middle;margin-left:6px}
+.fc-seg{display:inline-flex;border:1px solid var(--ui-line);border-radius:6px;overflow:hidden}
+.fc-seg button{border:none;background:#fff;color:var(--ink);padding:9px 12px;cursor:pointer;font:500 .85rem var(--ui-font)}
+.fc-seg button.on{background:var(--ink);color:#fff}
 .es-top{text-align:center;margin:2px 0 10px;font-size:.95rem}
 .es-top b{font-size:1.05rem}.n-az{color:#2a6fd6}.n-vm{color:#c0392b}.n-vd{color:#1f8a4c}
 .es-resp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -3209,7 +3218,7 @@ window.salvarNuvem = async function (nova) {
 // ---------- helpers de tabela (seguros: só copiam formatação simples) ----------
 const OK_TAGS = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, SUP: 1, SUB: 1, BR: 1, SPAN: 1, MARK: 1, DIV: 1, P: 1 };
 function estiloSeguro(src, dst) {
-  ['color', 'background-color', 'font-weight', 'font-style', 'text-decoration', 'text-align', 'font-size'].forEach(p => {
+  ['color', 'background-color', 'font-weight', 'font-style', 'text-decoration', 'text-align', 'font-size', 'width', 'min-width'].forEach(p => {
     const v = src.style && src.style.getPropertyValue(p);
     if (v && !/url\(|expression|javascript/i.test(v)) dst.style.setProperty(p, v);
   });
@@ -3233,7 +3242,8 @@ function lerTabela(dataStr) {
   const pd = new DOMParser().parseFromString('<table><thead>' + d.tableHead + '</thead><tbody>' + d.tableBody + '</tbody></table>', 'text/html');
   const st = d.settings || {};
   const modo = ['both', 'row', 'col', 'none'].includes(st.headerMode) ? st.headerMode : 'both';
-  return { st: st, modo: modo, head: [...pd.querySelectorAll('thead tr')], body: [...pd.querySelectorAll('tbody tr')] };
+  return { st: st, modo: modo, titulo: d.title || '', rodape: String(d.footer || '').replace(/@studies_lala(?![A-Za-z0-9_])/g, '@enaLaLaPril'),
+           head: [...pd.querySelectorAll('thead tr')], body: [...pd.querySelectorAll('tbody tr')] };
 }
 // Mesmo critério do editor: cabeçalho de linha (topo) e/ou de coluna (esquerda), conforme o modo da tabela.
 function tipoCelula(c, naHead, modo) {
@@ -3242,27 +3252,61 @@ function tipoCelula(c, naHead, modo) {
   if (primeira && esq) return 'esq';
   return 'corpo';
 }
-// Tabela completa, com as cores da original. onCell(chave, td, info) é chamado para TODAS as células.
-// Chaves: "linha_coluna" no corpo; "h0_coluna" nas linhas do topo.
+const BORDAS = ['solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'none'];
+function htmlSeguro(html, dst) { try { copiaSegura(new DOMParser().parseFromString(String(html || ''), 'text/html').body, dst); } catch (e) {} }
+// Folha igual à do editor (título, tabela e assinatura), com as configurações da própria tabela.
+// onCell(chave, td, info) é chamado para TODAS as células. Chaves: "linha_coluna" no corpo; "h0_coluna" nas linhas do topo.
 function montaTabela(dataStr, onCell) {
-  const { st, modo, head, body } = lerTabela(dataStr);
-  const tab = document.createElement('table'); tab.className = 'fc-tab'; tab.style.borderCollapse = 'collapse';
-  const bc = corOk(st.borderColor) || '#999';
+  const { st, modo, titulo, rodape, head, body } = lerTabela(dataStr);
+  const folha = document.createElement('div'); folha.className = 'es-folha';
+  const fonte = /^[\w\s'",-]+$/.test(st.fontFamily || '') ? st.fontFamily : '';
+  const set = (n, v) => { if (v) folha.style.setProperty(n, v); };
+  set('--fonte-tabela', fonte); set('--cor-fundo-tabela', corOk(st.bgCells)); set('--cor-divisorias', corOk(st.borderColor)); set('--cor-letras', corOk(st.textColor));
+  set('--cor-titulo', corOk(st.titleColor)); set('--cor-assinatura', corOk(st.footerColor)); set('--cor-cabecalho', corOk(st.headerBgColor)); set('--cor-letras-cabecalho', corOk(st.headerTextColor));
+  if (!isNaN(parseFloat(st.borderRadius))) set('--tabela-border-radius', parseFloat(st.borderRadius) + 'px');
+  if (!isNaN(parseFloat(st.borderWeight))) set('--tabela-border-width', parseFloat(st.borderWeight) + 'px');
+  if (BORDAS.includes(st.borderStyle)) set('--tabela-border-style', st.borderStyle);
+  const bgp = corOk(st.bgPage); if (bgp) folha.style.background = bgp;
+  const sc = corOk(st.stripedColor);
+  if (st.stripedRows && sc) {
+    const css = document.createElement('style');
+    css.textContent = '.es-folha .striped-rows tr:nth-child(even) td:not(.col-first){background-color:' + sc + '!important}'
+      + '.es-folha .striped-rows.hm-row:not(.jane-austen-mode) tbody tr:nth-child(even) td.col-first{background-color:' + sc + '!important;color:var(--cor-letras)!important;font-weight:400!important}'
+      + '.es-folha .striped-rows.hm-none:not(.jane-austen-mode) tbody tr:nth-child(even) td.col-first{background-color:' + sc + '!important}'
+      + '.es-folha .striped-rows.hm-col:not(.jane-austen-mode) thead th:not(.col-first),.es-folha .striped-rows.hm-none:not(.jane-austen-mode) thead th{background-color:' + sc + '!important}';
+    folha.appendChild(css);
+  }
+  const texto = (cls, html, neon) => {
+    const el = document.createElement('div'); el.className = cls + (neon ? ' ' + (cls === 'custom-title' ? 'neon-titulo' : 'neon-assinatura') : '');
+    if (fonte) el.style.fontFamily = fonte; htmlSeguro(html, el); return el.textContent.trim() || el.querySelector('img') ? el : null;
+  };
+  if (st.hasTitle !== false) { const t = texto('custom-title', titulo, st.neonTitle); if (t) folha.appendChild(t); }
+  const tab = document.createElement('table'); tab.className = 'fc-tab';
+  if (modo === 'both' || modo === 'col') tab.classList.add('special-header');
+  tab.classList.add('hm-' + modo);
+  if (st.stripedRows) tab.classList.add('striped-rows');
+  if (st.isJaneMode) tab.classList.add('jane-austen-mode');
+  if (st.neonTable) tab.classList.add('neon-tabela');
+  if (st.wrapText) tab.classList.add('wrap-text');
+  if (fonte) tab.style.fontFamily = fonte;
   const monta = (trs, naHead) => trs.forEach((tr, ri) => {
     const r = tab.insertRow();
     [...tr.cells].forEach((c, ci) => {
-      const tipo = tipoCelula(c, naHead, modo), cab = tipo !== 'corpo';
-      const cell = document.createElement(cab ? 'th' : 'td');
+      const tipo = tipoCelula(c, naHead, modo);
+      const cell = document.createElement(c.tagName === 'TH' ? 'th' : 'td');
       cell.colSpan = c.colSpan || 1; cell.rowSpan = c.rowSpan || 1;
-      cell.style.border = '1px solid ' + bc; cell.style.padding = '6px 8px'; cell.style.textAlign = 'left';
-      const bg = corOk(cab ? st.headerBgColor : st.bgCells), fg = corOk(cab ? st.headerTextColor : st.textColor);
-      if (bg) cell.style.backgroundColor = bg; if (fg) cell.style.color = fg;
+      if (c.classList.contains('col-first')) cell.classList.add('col-first');
+      if (fonte) cell.style.fontFamily = fonte;
       estiloSeguro(c, cell); copiaSegura(c, cell); r.appendChild(cell);
       if (onCell) onCell((naHead ? 'h' : '') + ri + '_' + ci, cell, { tipo: tipo, h: naHead, r: ri, c: ci });
     });
   });
   monta(head, true); monta(body, false);
-  return { tab: tab, nHead: head.length, nLinhas: body.length, nCols: Math.max(0, ...head.concat(body).map(tr => tr.cells.length)) };
+  const larg = head.length ? [...head[0].cells].map(c => parseFloat(c.style.width)).filter(x => x > 0) : [];
+  if (larg.length) { tab.classList.add('fixed-layout'); tab.style.width = larg.reduce((a, b) => a + b, 0) + 'px'; }
+  folha.appendChild(tab);
+  if (st.hasFooter !== false) { const f = texto('custom-footer', rodape, st.neonFooter); if (f) folha.appendChild(f); }
+  return { folha: folha, tab: tab, nHead: head.length, nLinhas: body.length, nCols: Math.max(0, ...head.concat(body).map(tr => tr.cells.length)) };
 }
 function formaAtual(dataStr) { const { head, body } = lerTabela(dataStr); return { h: head.length, l: body.length, c: Math.max(0, ...head.concat(body).map(tr => tr.cells.length)) }; }
 const parseChave = k => { const h = k[0] === 'h'; const [r, c] = (h ? k.slice(1) : k).split('_').map(Number); return { h: h, r: r, c: c }; };
@@ -3293,6 +3337,40 @@ window.criarMiniatura = function (dataStr) {
   return box;
 };
 
+// Vista que encaixa a tabela inteira na tela (reduz se for preciso) e permite ampliar.
+let zoomMult = 1, vistaAtual = null;
+function criaVista() {
+  const vista = document.createElement('div'); vista.className = 'es-vista';
+  const ext = document.createElement('div'); ext.className = 'es-ext';
+  const esc = document.createElement('div'); esc.className = 'es-escala';
+  ext.appendChild(esc); vista.appendChild(ext);
+  return { vista: vista, ext: ext, esc: esc };
+}
+function encaixar(v, z) {
+  if (!v || !v.vista.isConnected) return;
+  const W = v.esc.offsetWidth, H = v.esc.offsetHeight; if (!W || !H) return;
+  const cw = v.vista.clientWidth - 2, topo = v.vista.getBoundingClientRect().top;
+  const disp = Math.max(220, window.innerHeight - topo - 150);
+  const s = Math.max(0.15, Math.min(1, cw / W, disp / H)) * z;
+  v.esc.style.transform = 'scale(' + s + ')';
+  v.ext.style.width = Math.ceil(W * s) + 'px'; v.ext.style.height = Math.ceil(H * s) + 'px';
+  v.vista.style.maxHeight = disp + 'px';
+}
+function mostraVista(box, v) {
+  vistaAtual = v; box.appendChild(v.vista);
+  const re = () => encaixar(v, zoomMult);
+  requestAnimationFrame(re); setTimeout(re, 250);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(re);
+}
+function barraZoom(v) {
+  const g = document.createElement('div'); g.className = 'es-zoom';
+  const mk = (t, titulo, fn) => { const b = document.createElement('button'); b.className = 'cv-btn'; b.textContent = t; b.title = titulo; b.onclick = fn; g.appendChild(b); };
+  mk('−', 'Diminuir a tabela', () => { zoomMult = Math.max(0.5, zoomMult / 1.25); encaixar(v, zoomMult); });
+  mk('Ajustar à tela', 'Mostrar a tabela inteira', () => { zoomMult = 1; encaixar(v, zoomMult); });
+  mk('+', 'Ampliar a tabela', () => { zoomMult = Math.min(4, zoomMult * 1.25); encaixar(v, zoomMult); });
+  return g;
+}
+window.addEventListener('resize', () => { if (vistaAtual) encaixar(vistaAtual, zoomMult); });
 function item(ico, nome, sub, aoAbrir, acoes) {
   const box = document.createElement('div'); box.className = 'cv-item';
   const row = document.createElement('div'); row.className = 'cv-row'; row.onclick = aoAbrir;
@@ -3477,40 +3555,39 @@ function telaMontar(box, bc) {
   const atualiza = () => { cont.textContent = pl(m.sel.size, 'célula escondida', 'células escondidas') + ' = ' + pl(m.sel.size, 'cartão', 'cartões'); };
   const alterna = (k, forca) => { const td = cel[k].td, marcar = forca === undefined ? !m.sel.has(k) : forca; if (marcar) { m.sel.add(k); td.classList.add('fc-oc'); } else { m.sel.delete(k); td.classList.remove('fc-oc'); } };
   const lote = ks => { const todas = ks.length > 0 && ks.every(k => m.sel.has(k)); ks.forEach(k => alterna(k, !todas)); atualiza(); };
-  const wrap = document.createElement('div'); wrap.className = 'fc-wrap';
-  let info;
+  let toque = 'cel';
+  const v = criaVista();
   try {
-    info = montaTabela(t.data, (k, td, inf) => {
-      cel[k] = { td: td, info: inf };
-      if (inf.tipo === 'corpo') { td.classList.add('fc-pick'); if (m.sel.has(k)) td.classList.add('fc-oc'); td.onclick = () => { alterna(k); atualiza(); }; }
-      else {
-        td.style.cursor = 'pointer';
-        td.title = inf.tipo === 'topo' ? 'Toque para escolher a coluna inteira' : inf.tipo === 'esq' ? 'Toque para escolher a linha inteira' : 'Toque para escolher todo o corpo';
-        td.onclick = () => {
-          if (inf.tipo === 'topo') lote(corpo().filter(x => cel[x].info.c === inf.c));
-          else if (inf.tipo === 'esq') lote(corpo().filter(x => cel[x].info.h === inf.h && cel[x].info.r === inf.r));
-          else lote(corpo());
-        };
-      }
+    const info = montaTabela(t.data, (k, td, inf) => {
+      cel[k] = { td: td, info: inf }; td.classList.add('fc-pick'); if (m.sel.has(k)) td.classList.add('fc-oc');
+      td.onclick = () => {
+        if (toque === 'col') lote(Object.keys(cel).filter(x => cel[x].info.c === inf.c));
+        else if (toque === 'lin') lote(Object.keys(cel).filter(x => cel[x].info.h === inf.h && cel[x].info.r === inf.r));
+        else { alterna(k); atualiza(); }
+      };
     });
-    wrap.appendChild(info.tab);
+    v.esc.appendChild(info.folha);
   } catch (e) { vazio(box, 'Não foi possível mostrar esta tabela.'); return; }
   const tit = document.createElement('h3'); tit.textContent = t.nome; tit.style.margin = '0 0 4px'; box.appendChild(tit);
-  const dica = document.createElement('div'); dica.className = 'cv-sub';
-  dica.textContent = 'Toque numa célula para escondê-la. Toque num título de coluna ou de linha para escolher a coluna ou a linha inteira.'; box.appendChild(dica);
+  const dica = document.createElement('div'); dica.className = 'cv-sub'; dica.textContent = 'Toque numa célula (inclusive nos cabeçalhos) para escondê-la. Use o seletor abaixo para escolher a coluna ou a linha inteira de uma vez.'; box.appendChild(dica);
   const barra = document.createElement('div'); barra.className = 'fc-barra';
-  const b1 = document.createElement('button'); b1.className = 'cv-btn'; b1.textContent = 'Todo o corpo da tabela'; b1.onclick = () => { corpo().forEach(k => alterna(k, true)); atualiza(); };
+  const seg = document.createElement('div'); seg.className = 'fc-seg';
+  [['cel', 'Tocar escolhe: célula'], ['col', 'coluna'], ['lin', 'linha']].forEach(([v2, nome]) => {
+    const b = document.createElement('button'); b.textContent = nome; if (v2 === toque) b.className = 'on';
+    b.onclick = () => { toque = v2; seg.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; seg.appendChild(b);
+  });
+  barra.appendChild(seg);
+  const b1 = document.createElement('button'); b1.className = 'cv-btn'; b1.textContent = 'Todo o corpo'; b1.onclick = () => { corpo().forEach(k => alterna(k, true)); atualiza(); };
+  const b3 = document.createElement('button'); b3.className = 'cv-btn'; b3.textContent = 'Tudo (com cabeçalhos)'; b3.onclick = () => { Object.keys(cel).forEach(k => alterna(k, true)); atualiza(); };
   const b2 = document.createElement('button'); b2.className = 'cv-btn'; b2.textContent = 'Limpar'; b2.onclick = () => { Object.keys(cel).forEach(k => { if (m.sel.has(k)) alterna(k, false); }); atualiza(); };
-  barra.appendChild(b1); barra.appendChild(b2);
-  const temTopo = Object.values(cel).some(o => o.info.tipo === 'topo' || o.info.tipo === 'canto');
-  if (!temTopo) for (let c = 0; c < info.nCols; c++) { const bt = document.createElement('button'); bt.className = 'cv-btn'; bt.textContent = 'Coluna ' + (c + 1); bt.onclick = () => lote(corpo().filter(x => cel[x].info.c === c)); barra.appendChild(bt); }
-  box.appendChild(barra); box.appendChild(wrap); atualiza(); box.appendChild(cont);
+  barra.appendChild(b1); barra.appendChild(b3); barra.appendChild(b2); box.appendChild(barra);
+  mostraVista(box, v); box.appendChild(barraZoom(v)); atualiza(); box.appendChild(cont);
   const modos = [['ocultaUma', 'Esconder uma, adivinhar uma', 'Em cada cartão, só a célula da vez fica escondida. As outras marcadas ficam visíveis como pista.'],
                  ['ocultaTodas', 'Esconder todas, adivinhar uma', 'Em cada cartão, todas as células marcadas ficam escondidas, e você tenta lembrar a da vez.']];
-  modos.forEach(([v, nome, desc]) => {
-    const l = document.createElement('label'); l.className = 'fc-modo' + (m.modo === v ? ' on' : '');
-    const r = document.createElement('input'); r.type = 'radio'; r.name = 'fcModo'; r.checked = m.modo === v;
-    r.onchange = () => { m.modo = v; box.querySelectorAll('.fc-modo').forEach(x => x.classList.remove('on')); l.classList.add('on'); };
+  modos.forEach(([v2, nome, desc]) => {
+    const l = document.createElement('label'); l.className = 'fc-modo' + (m.modo === v2 ? ' on' : '');
+    const r = document.createElement('input'); r.type = 'radio'; r.name = 'fcModo'; r.checked = m.modo === v2;
+    r.onchange = () => { m.modo = v2; box.querySelectorAll('.fc-modo').forEach(x => x.classList.remove('on')); l.classList.add('on'); };
     const tx = document.createElement('div'); tx.innerHTML = '<b></b><small></small>'; tx.firstChild.textContent = nome; tx.lastChild.textContent = desc;
     l.appendChild(r); l.appendChild(tx); box.appendChild(l);
   });
@@ -3603,7 +3680,7 @@ function fila(d, escolhe) {
   return { n: n, prox: prox };
 }
 window.iniciarEstudo = function (d) { est = { deckId: d, atual: null, mostrou: false, ultimo: null, aviso: '' }; est.atual = fila(d, true).prox; render(); };
-function avancar() { est.mostrou = false; est.atual = fila(est.deckId, true).prox; render(); }
+function avancar() { est.mostrou = false; est.semMasc = false; est.atual = fila(est.deckId, true).prox; render(); }
 window.mostrarResposta = function () { if (est && est.atual && !est.mostrou) { est.mostrou = true; render(); } };
 window.responder = function (nota) {
   if (!est || !est.atual || !est.mostrou) return;
@@ -3623,19 +3700,23 @@ window.desfazerResposta = function () {
   u.c.st = u.antes;
   if (u.antes) u.c.it.cartoes['k' + u.c.k] = u.antes; else delete u.c.it.cartoes['k' + u.c.k];
   updateDoc(doc(colI(d), u.c.it.id), { ['cartoes.k' + u.c.k]: u.antes ? u.antes : deleteField() }).catch(() => {});
-  est.atual = u.c; est.mostrou = false; est.ultimo = null; est.aviso = ''; render();
+  est.atual = u.c; est.mostrou = false; est.semMasc = false; est.ultimo = null; est.aviso = ''; render();
 };
+const hexOk = c => /^#[0-9a-fA-F]{6}$/.test(c || '');
+function lerCores() { let o = {}; try { o = JSON.parse(localStorage.getItem('tabeLaLaMascaras') || '{}'); } catch (e) {} return { m: hexOk(o.m) ? o.m : '#6b5f85', a: hexOk(o.a) ? o.a : '#e0a100' }; }
+function contraste(hex) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1f1d24' : '#ffffff'; }
+function aplicaCores(vista, c) { vista.style.setProperty('--mascara', c.m); vista.style.setProperty('--mascara-alvo', c.a); vista.style.setProperty('--mascara-alvo-tx', contraste(c.a)); }
 function telaEstudo(box, bc) {
   const dk = (cacheD || []).find(x => x.id === est.deckId);
   bc.textContent = 'Estudando: ' + (dk ? dk.nome : '');
   document.getElementById('cvUp').style.display = '';
-  const f = fila(est.deckId).n;
+  const f = fila(est.deckId).n, c = est.atual;
   const top = document.createElement('div'); top.className = 'es-top';
   top.innerHTML = '<b class="n-az"></b> novos · <b class="n-vm"></b> aprender · <b class="n-vd"></b> revisar';
   top.querySelector('.n-az').textContent = f.novos; top.querySelector('.n-vm').textContent = f.aprender; top.querySelector('.n-vd').textContent = f.rev;
+  if (c) { const q = top.querySelector(!c.st ? '.n-az' : (c.st.e === 2 ? '.n-vd' : '.n-vm')); q.style.textDecoration = 'underline'; q.style.textUnderlineOffset = '4px'; q.style.textDecorationThickness = '2px'; }
   box.appendChild(top);
   if (est.aviso) { const av = document.createElement('div'); av.className = 'cv-banner'; av.textContent = est.aviso; box.appendChild(av); }
-  const c = est.atual;
   if (!c) {
     const fim = document.createElement('div'); fim.className = 'cv-empty';
     fim.innerHTML = '<div style="font-size:2.2rem">🎉</div><div style="font-weight:700;margin:6px 0 14px">Parabéns! Você terminou este baralho por enquanto.</div>';
@@ -3645,19 +3726,24 @@ function telaEstudo(box, bc) {
     box.appendChild(fim); return;
   }
   const t = cacheT.find(x => x.id === c.it.tabelaId), oc = new Set(c.it.oclusoes || []), todas = c.it.modo === 'ocultaTodas';
-  const tit = document.createElement('div'); tit.className = 'es-tit'; tit.textContent = t ? t.nome : ''; box.appendChild(tit);
-  const wrap = document.createElement('div'); wrap.className = 'fc-wrap';
+  const v = criaVista(), cores = lerCores(); aplicaCores(v.vista, cores);
+  const oculta = (td, alvo) => {
+    td.classList.add('fc-hid'); if (alvo) td.classList.add('fc-alvo');
+    td.style.setProperty('background', alvo ? 'var(--mascara-alvo)' : 'var(--mascara)', 'important'); td.style.setProperty('color', 'transparent', 'important');
+  };
   try {
-    wrap.appendChild(montaTabela(t.data, (k, td) => {
+    v.esc.appendChild(montaTabela(t.data, (k, td) => {
       if (!oc.has(k)) return;
-      if (k === c.k) { td.classList.add('fc-alvo'); if (!est.mostrou) td.classList.add('fc-hid'); }
-      else if (todas) td.classList.add('fc-hid');
-    }).tab);
-  } catch (e) { wrap.textContent = 'Não foi possível mostrar esta tabela.'; }
-  box.appendChild(wrap);
+      const alvo = k === c.k;
+      if (alvo) { td.classList.add('fc-alvo'); if (!est.mostrou || !est.semMasc) { if (!est.mostrou) oculta(td, true); } }
+      else if (todas && !(est.mostrou && est.semMasc)) oculta(td, false);
+    }).folha);
+  } catch (e) { v.esc.textContent = 'Não foi possível mostrar esta tabela.'; }
+  mostraVista(box, v); box.appendChild(barraZoom(v));
   if (!est.mostrou) {
-    const mb = document.createElement('button'); mb.className = 'cv-btn pri'; mb.style.cssText = 'width:100%;padding:14px;margin-top:12px'; mb.textContent = 'Mostrar resposta'; mb.onclick = () => window.mostrarResposta(); box.appendChild(mb);
+    const mb = document.createElement('button'); mb.className = 'cv-btn pri'; mb.style.cssText = 'width:100%;padding:14px;margin-top:6px'; mb.textContent = 'Mostrar resposta'; mb.onclick = () => window.mostrarResposta(); box.appendChild(mb);
   } else {
+    if (todas) { const tg = document.createElement('button'); tg.className = 'cv-btn'; tg.style.cssText = 'width:100%;margin-top:6px'; tg.textContent = est.semMasc ? '🙈 Cobrir as máscaras de novo' : '👁 Tirar todas as máscaras'; tg.onclick = () => { est.semMasc = !est.semMasc; render(); }; box.appendChild(tg); }
     const agora = Date.now(), dia = hoje(), g = document.createElement('div'); g.className = 'es-resp';
     ['De novo', 'Difícil', 'Bom', 'Fácil'].forEach((nome, ix) => {
       const b = document.createElement('button'); b.className = 'es-r' + (ix + 1);
@@ -3666,7 +3752,14 @@ function telaEstudo(box, bc) {
     });
     box.appendChild(g);
   }
-  if (est.ultimo) { const dz = document.createElement('button'); dz.className = 'cv-btn'; dz.style.marginTop = '12px'; dz.textContent = '↶ Desfazer a última resposta'; dz.onclick = () => window.desfazerResposta(); box.appendChild(dz); }
+  const lc = document.createElement('div'); lc.className = 'es-cores';
+  const campo = (rot, chave) => {
+    const l = document.createElement('label'); l.textContent = rot; const i = document.createElement('input'); i.type = 'color'; i.value = cores[chave];
+    i.oninput = () => { cores[chave] = i.value; try { localStorage.setItem('tabeLaLaMascaras', JSON.stringify(cores)); } catch (e) {} aplicaCores(v.vista, cores); };
+    l.appendChild(i); lc.appendChild(l);
+  };
+  campo('Cor das máscaras', 'm'); campo('Cor da célula da vez', 'a'); box.appendChild(lc);
+  if (est.ultimo) { const dz = document.createElement('button'); dz.className = 'cv-btn'; dz.style.marginTop = '6px'; dz.textContent = '↶ Desfazer a última resposta'; dz.onclick = () => window.desfazerResposta(); box.appendChild(dz); }
   const at = document.createElement('div'); at.className = 'cv-sub'; at.style.marginTop = '10px'; at.textContent = 'Atalhos: espaço mostra a resposta (e marca Bom depois); 1, 2, 3 e 4 escolhem o botão; Z desfaz.'; box.appendChild(at);
 }
 document.addEventListener('keydown', ev => {
