@@ -910,9 +910,45 @@ html.modal-open,body.modal-open{overflow:hidden}
 .rresizer::after{content:'';height:3px;width:70%;border-radius:2px;background:var(--hd-fg);box-shadow:0 0 0 1px var(--hd-bg);opacity:0;transition:opacity .15s}
 .rresizer.near::after{opacity:.4}
 .rresizer:hover::after,.rresizer.drag::after{opacity:.95}
+
+/* ===== Login TabeLaLa ===== */
+#authOverlay{position:fixed;inset:0;z-index:100000;background:linear-gradient(160deg,#130A24,#2a1450);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Quicksand',sans-serif}
+#authOverlay[hidden]{display:none}
+.auth-card{width:100%;max-width:380px;background:#1D1037;border:1px solid #8059CF;border-radius:16px;padding:28px 24px;color:#E3DEED;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.auth-card h2{margin:0 0 4px;font-family:'Pacifico',cursive;font-weight:400;font-size:2rem;color:#A98DE2;text-align:center}
+.auth-card .auth-sub{text-align:center;font-size:.9rem;margin:0 0 18px;opacity:.8}
+.auth-tabs{display:flex;gap:6px;margin-bottom:16px}
+.auth-tabs button{flex:1;padding:9px;border:1px solid #8059CF;background:transparent;color:#E3DEED;border-radius:8px;cursor:pointer;font-weight:700;font-family:inherit}
+.auth-tabs button.on{background:#9370DB;color:#140A29}
+.auth-card label{display:block;font-size:.85rem;margin:10px 0 4px}
+.auth-card input{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #8059CF;background:#130A24;color:#E3DEED;font-size:1rem;font-family:inherit}
+.auth-card .auth-go{width:100%;margin-top:16px;padding:12px;border:none;border-radius:8px;background:#9370DB;color:#140A29;font-weight:700;font-size:1rem;cursor:pointer;font-family:inherit}
+.auth-card .auth-go:disabled{opacity:.6;cursor:wait}
+.auth-link{display:block;margin:12px auto 0;background:none;border:none;color:#A98DE2;cursor:pointer;text-decoration:underline;font-size:.85rem;font-family:inherit}
+#authMsg{min-height:1.2em;margin-top:12px;font-size:.88rem;text-align:center}
+#authMsg.erro{color:#ff9aa8}#authMsg.ok{color:#9be3b0}
+#authUserBtn{display:none;align-items:center;gap:6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#authLogoutBtn{display:none}
 </style>
 </head>
 <body>
+
+<div id="authOverlay">
+  <div class="auth-card">
+    <h2>TabeLaLa</h2>
+    <p class="auth-sub">Entre para montar e guardar suas tabelas</p>
+    <div class="auth-tabs">
+      <button type="button" id="authTabEntrar" class="on">Entrar</button>
+      <button type="button" id="authTabCriar">Criar conta</button>
+    </div>
+    <div id="authNomeWrap" style="display:none"><label for="authNome">Seu nome</label><input id="authNome" type="text" maxlength="40" autocomplete="nickname"></div>
+    <label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email">
+    <label for="authSenha">Senha</label><input id="authSenha" type="password" autocomplete="current-password">
+    <button type="button" class="auth-go" id="authGo">Entrar</button>
+    <button type="button" class="auth-link" id="authEsqueci">Esqueci minha senha</button>
+    <div id="authMsg"></div>
+  </div>
+</div>
 <header class="site-header">
     <div class="appbar">
         <div class="brand">
@@ -926,6 +962,8 @@ html.modal-open,body.modal-open{overflow:hidden}
             <button class="tb-btn" data-menu="menuCompartilhar" onclick="toggleMenu(this,'menuCompartilhar')">Compartilhar <i class="fas fa-chevron-down caret"></i></button>
         </nav>
         <div class="appbar-right">
+            <button class="tb-btn" id="authUserBtn" title="Clique para mudar o nome do seu perfil"><i class="far fa-user"></i><span id="authUserNome"></span></button>
+            <button class="tb-btn" id="authLogoutBtn" title="Sair da conta"><i class="fas fa-right-from-bracket"></i> Sair</button>
             <div class="hist-btns">
                 <button id="btnUndo" onclick="undoAction()" disabled title="Desfazer (Ctrl+Z)"><i class="fas fa-rotate-left"></i><span>Desfazer</span></button>
                 <button id="btnRedo" onclick="redoAction()" disabled title="Refazer (Ctrl+Y)"><i class="fas fa-rotate-right"></i><span>Refazer</span></button>
@@ -2918,6 +2956,119 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('telegra
 let dockPref = '1'; try { dockPref = localStorage.getItem('tabelaDockOpen') || '1'; } catch (e) {}
 toggleEditDock(dockPref !== '0');
 window.addEventListener('load', () => setTimeout(() => { setHeaderMode($('headerMode').value || 'both', false); applyWrap(false); HP = hSnap(); hButtons(); syncFixedLayout(); rq(); }, 80));
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAhz6_2XDml-jtJwFlLZDYgAGOQQFk1JXQ",
+  authDomain: "tabelala-d9f14.firebaseapp.com",
+  projectId: "tabelala-d9f14",
+  storageBucket: "tabelala-d9f14.firebasestorage.app",
+  messagingSenderId: "22075350717",
+  appId: "1:22075350717:web:3752c9c30b5a87ff88e1d4"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+window.tabelalaAuth = auth;
+window.tabelalaDb = db;
+
+const $ = id => document.getElementById(id);
+let modoCriar = false;
+
+function msg(texto, tipo) { const m = $('authMsg'); m.textContent = texto || ''; m.className = tipo || ''; }
+function traduzErro(e) {
+  const c = (e && e.code) || '';
+  if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found') return 'E-mail ou senha incorretos.';
+  if (c === 'auth/email-already-in-use') return 'Já existe uma conta com esse e-mail. Use "Entrar".';
+  if (c === 'auth/weak-password') return 'A senha precisa ter pelo menos 6 caracteres.';
+  if (c === 'auth/invalid-email') return 'Esse e-mail não parece válido.';
+  if (c === 'auth/too-many-requests') return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
+  if (c === 'auth/network-request-failed') return 'Sem conexão com a internet.';
+  if (c === 'auth/unauthorized-domain') return 'Este endereço do site ainda não foi liberado no Firebase.';
+  return 'Não foi possível concluir. Tente de novo.';
+}
+function setModo(criar) {
+  modoCriar = criar;
+  $('authTabEntrar').classList.toggle('on', !criar);
+  $('authTabCriar').classList.toggle('on', criar);
+  $('authNomeWrap').style.display = criar ? 'block' : 'none';
+  $('authGo').textContent = criar ? 'Criar conta' : 'Entrar';
+  $('authSenha').autocomplete = criar ? 'new-password' : 'current-password';
+  msg('');
+}
+$('authTabEntrar').addEventListener('click', () => setModo(false));
+$('authTabCriar').addEventListener('click', () => setModo(true));
+
+async function enviar() {
+  const email = $('authEmail').value.trim();
+  const senha = $('authSenha').value;
+  const nome = $('authNome').value.trim();
+  if (!email || !senha) { msg('Preencha o e-mail e a senha.', 'erro'); return; }
+  if (modoCriar && !nome) { msg('Escreva o seu nome.', 'erro'); return; }
+  $('authGo').disabled = true; msg('Aguarde...');
+  try {
+    if (modoCriar) {
+      const cred = await createUserWithEmailAndPassword(auth, email, senha);
+      await setDoc(doc(db, 'users', cred.user.uid), { nome: nome, email: email, criadoEm: new Date().toISOString() });
+      $('authUserNome').textContent = nome;
+    } else {
+      await signInWithEmailAndPassword(auth, email, senha);
+    }
+    msg('');
+  } catch (e) { msg(traduzErro(e), 'erro'); }
+  $('authGo').disabled = false;
+}
+$('authGo').addEventListener('click', enviar);
+['authEmail', 'authSenha', 'authNome'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') enviar(); }));
+
+$('authEsqueci').addEventListener('click', async () => {
+  const email = $('authEmail').value.trim();
+  if (!email) { msg('Escreva seu e-mail acima e clique de novo em "Esqueci minha senha".', 'erro'); return; }
+  try { await sendPasswordResetEmail(auth, email); msg('Enviamos um link para redefinir a senha. Veja também a caixa de spam.', 'ok'); }
+  catch (e) { msg(traduzErro(e), 'erro'); }
+});
+
+$('authLogoutBtn').addEventListener('click', () => signOut(auth));
+
+$('authUserBtn').addEventListener('click', async () => {
+  const user = auth.currentUser; if (!user) return;
+  const atual = $('authUserNome').textContent;
+  const novo = prompt('Seu nome no perfil:', atual);
+  if (novo === null) return;
+  const limpo = novo.trim().slice(0, 40);
+  if (!limpo) return;
+  try {
+    await setDoc(doc(db, 'users', user.uid), { nome: limpo }, { merge: true });
+    $('authUserNome').textContent = limpo;
+  } catch (e) { alert('Não foi possível salvar o nome agora.'); }
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    $('authOverlay').hidden = true;
+    $('authUserBtn').style.display = 'inline-flex';
+    $('authLogoutBtn').style.display = 'inline-flex';
+    $('authUserNome').textContent = $('authUserNome').textContent || user.email;
+    try {
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      const nome = snap.exists() && snap.data().nome;
+      $('authUserNome').textContent = nome || user.email;
+    } catch (e) {}
+    window.tabelalaUser = user;
+  } else {
+    window.tabelalaUser = null;
+    $('authUserBtn').style.display = 'none';
+    $('authLogoutBtn').style.display = 'none';
+    $('authUserNome').textContent = '';
+    $('authSenha').value = '';
+    $('authOverlay').hidden = false;
+  }
+});
 </script>
 </body>
 </html>
