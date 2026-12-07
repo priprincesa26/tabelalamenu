@@ -936,8 +936,8 @@ html.modal-open,body.modal-open{overflow:hidden}
 .fc-hid *{visibility:hidden}
 .fc-alvo{box-shadow:inset 0 0 0 3px var(--mascara-alvo,#e0a100)}
 .fc-alvo.fc-hid::after{content:'?';visibility:visible;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mascara-alvo-tx,#1f1d24);font-weight:800;font-size:1.3rem}
-.es-vista{overflow:auto;border:1px solid var(--ui-line);border-radius:10px;background:#fff;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;--mascara:#6b5f85;--mascara-alvo:#e0a100;--mascara-alvo-tx:#1f1d24}
-.es-ext{position:relative}
+.es-vista{overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;--mascara:#ffeba2;--mascara-tx:#1f1d24;--mascara-alvo:#ff7e7e;--mascara-alvo-tx:#1f1d24}
+.es-ext{position:relative;margin:0 auto}
 .es-escala{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content}
 .es-folha{padding:14px 16px;text-align:center}
 .es-folha table{margin:0 auto}
@@ -981,7 +981,7 @@ html.modal-open,body.modal-open{overflow:hidden}
 .fc-wrap{overflow-x:auto;background:#fff;border:1px solid var(--ui-line);border-radius:8px;padding:10px}
 .fc-tab td,.fc-tab th{vertical-align:top}
 .fc-pick{cursor:pointer}.fc-pick:hover{outline:2px dashed var(--ink);outline-offset:-2px}
-.fc-oc{box-shadow:inset 0 0 0 3px #7a52c9;background-image:linear-gradient(rgba(122,82,201,.25),rgba(122,82,201,.25))!important}
+.fc-oc{box-shadow:inset 0 0 0 2px rgba(0,0,0,.6)}
 .fc-cont{margin:10px 2px;font-weight:600}
 .fc-modo{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--ui-line);border-radius:8px;margin:6px 0;background:#fff;cursor:pointer;font-size:.88rem}
 .fc-modo.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -3289,8 +3289,9 @@ function montaTabela(dataStr, onCell) {
   if (st.neonTable) tab.classList.add('neon-tabela');
   if (st.wrapText) tab.classList.add('wrap-text');
   if (fonte) tab.style.fontFamily = fonte;
+  const thead = tab.createTHead(), tbody = tab.createTBody();
   const monta = (trs, naHead) => trs.forEach((tr, ri) => {
-    const r = tab.insertRow();
+    const r = (naHead ? thead : tbody).insertRow();
     [...tr.cells].forEach((c, ci) => {
       const tipo = tipoCelula(c, naHead, modo);
       const cell = document.createElement(c.tagName === 'TH' ? 'th' : 'td');
@@ -3337,8 +3338,8 @@ window.criarMiniatura = function (dataStr) {
   return box;
 };
 
-// Vista que encaixa a tabela inteira na tela (reduz se for preciso) e permite ampliar.
-let zoomMult = 1, vistaAtual = null;
+// Vista que encaixa a tabela inteira na tela: centralizada e ocupando o máximo de espaço possível (aumenta ou reduz).
+let vistaAtual = null;
 function criaVista() {
   const vista = document.createElement('div'); vista.className = 'es-vista';
   const ext = document.createElement('div'); ext.className = 'es-ext';
@@ -3346,31 +3347,22 @@ function criaVista() {
   ext.appendChild(esc); vista.appendChild(ext);
   return { vista: vista, ext: ext, esc: esc };
 }
-function encaixar(v, z) {
+function encaixar(v) {
   if (!v || !v.vista.isConnected) return;
   const W = v.esc.offsetWidth, H = v.esc.offsetHeight; if (!W || !H) return;
-  const cw = v.vista.clientWidth - 2, topo = v.vista.getBoundingClientRect().top;
+  const cw = v.vista.clientWidth, topo = v.vista.getBoundingClientRect().top;
   const disp = Math.max(220, window.innerHeight - topo - 150);
-  const s = Math.max(0.15, Math.min(1, cw / W, disp / H)) * z;
+  const s = Math.max(0.15, Math.min(cw / W, disp / H, 3));
   v.esc.style.transform = 'scale(' + s + ')';
   v.ext.style.width = Math.ceil(W * s) + 'px'; v.ext.style.height = Math.ceil(H * s) + 'px';
-  v.vista.style.maxHeight = disp + 'px';
 }
 function mostraVista(box, v) {
   vistaAtual = v; box.appendChild(v.vista);
-  const re = () => encaixar(v, zoomMult);
+  const re = () => encaixar(v);
   requestAnimationFrame(re); setTimeout(re, 250);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(re);
 }
-function barraZoom(v) {
-  const g = document.createElement('div'); g.className = 'es-zoom';
-  const mk = (t, titulo, fn) => { const b = document.createElement('button'); b.className = 'cv-btn'; b.textContent = t; b.title = titulo; b.onclick = fn; g.appendChild(b); };
-  mk('−', 'Diminuir a tabela', () => { zoomMult = Math.max(0.5, zoomMult / 1.25); encaixar(v, zoomMult); });
-  mk('Ajustar à tela', 'Mostrar a tabela inteira', () => { zoomMult = 1; encaixar(v, zoomMult); });
-  mk('+', 'Ampliar a tabela', () => { zoomMult = Math.min(4, zoomMult * 1.25); encaixar(v, zoomMult); });
-  return g;
-}
-window.addEventListener('resize', () => { if (vistaAtual) encaixar(vistaAtual, zoomMult); });
+window.addEventListener('resize', () => { if (vistaAtual) encaixar(vistaAtual); });
 function item(ico, nome, sub, aoAbrir, acoes) {
   const box = document.createElement('div'); box.className = 'cv-item';
   const row = document.createElement('div'); row.className = 'cv-row'; row.onclick = aoAbrir;
@@ -3543,45 +3535,47 @@ window.cancelarEscolha = function () { deckAtual = escolhaPara; escolhaPara = nu
 function escolherTabela(t) {
   const d = escolhaPara; deckAtual = d; escolhaPara = null; abaAtual = 'f'; syncAbas();
   if ((cacheI[d] || []).some(i => i.tabelaId === t.id)) { alert('Esta tabela já está no baralho. Use "Editar células" nela.'); render(); return; }
-  mont = { deckId: d, tabelaId: t.id, item: null, sel: new Set(), modo: 'ocultaUma' }; render();
+  mont = { deckId: d, tabelaId: t.id, item: null, sel: new Set(), modo: 'ocultaUma', corMasc: COR_PADRAO.m, corAlvo: COR_PADRAO.a }; render();
 }
-function editarItem(d, it) { deckAtual = d; mont = { deckId: d, tabelaId: it.tabelaId, item: it, sel: new Set(it.oclusoes || []), modo: it.modo || 'ocultaUma' }; render(); }
+function editarItem(d, it) { deckAtual = d; mont = { deckId: d, tabelaId: it.tabelaId, item: it, sel: new Set(it.oclusoes || []), modo: it.modo || 'ocultaUma', corMasc: hexOk(it.corMasc) ? it.corMasc : COR_PADRAO.m, corAlvo: hexOk(it.corAlvo) ? it.corAlvo : COR_PADRAO.a }; render(); }
+const COR_PADRAO = { m: '#ffeba2', a: '#ff7e7e' };
+const hexOk = c => /^#[0-9a-fA-F]{6}$/.test(c || '');
+function contraste(hex) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1f1d24' : '#ffffff'; }
+function aplicaCores(vista, c) {
+  vista.style.setProperty('--mascara', c.m); vista.style.setProperty('--mascara-tx', contraste(c.m));
+  vista.style.setProperty('--mascara-alvo', c.a); vista.style.setProperty('--mascara-alvo-tx', contraste(c.a));
+}
 function telaMontar(box, bc) {
   const m = mont, t = cacheT.find(x => x.id === m.tabelaId);
-  bc.textContent = 'Escolha as células que ficam escondidas nos cartões';
+  bc.textContent = 'Toque nas células que vão ficar escondidas';
   if (!t) { vazio(box, 'Tabela não encontrada.'); return; }
   const cel = {}, cont = document.createElement('div'); cont.className = 'fc-cont';
-  const corpo = () => Object.keys(cel).filter(k => cel[k].info.tipo === 'corpo');
   const atualiza = () => { cont.textContent = pl(m.sel.size, 'célula escondida', 'células escondidas') + ' = ' + pl(m.sel.size, 'cartão', 'cartões'); };
-  const alterna = (k, forca) => { const td = cel[k].td, marcar = forca === undefined ? !m.sel.has(k) : forca; if (marcar) { m.sel.add(k); td.classList.add('fc-oc'); } else { m.sel.delete(k); td.classList.remove('fc-oc'); } };
-  const lote = ks => { const todas = ks.length > 0 && ks.every(k => m.sel.has(k)); ks.forEach(k => alterna(k, !todas)); atualiza(); };
-  let toque = 'cel';
-  const v = criaVista();
+  const marca = (td, on) => {
+    if (on) { td.dataset.bg0 = td.style.backgroundColor || ''; td.dataset.cor0 = td.style.color || ''; td.classList.add('fc-oc'); td.style.setProperty('background', 'var(--mascara)', 'important'); td.style.setProperty('color', 'var(--mascara-tx)', 'important'); }
+    else { td.classList.remove('fc-oc'); td.style.removeProperty('background'); td.style.removeProperty('color'); td.style.backgroundColor = td.dataset.bg0 || ''; td.style.color = td.dataset.cor0 || ''; }
+  };
+  const alterna = (k, forca) => { const marcar = forca === undefined ? !m.sel.has(k) : forca; if (marcar) m.sel.add(k); else m.sel.delete(k); marca(cel[k].td, marcar); };
+  const v = criaVista(); aplicaCores(v.vista, { m: m.corMasc, a: m.corAlvo });
   try {
     const info = montaTabela(t.data, (k, td, inf) => {
-      cel[k] = { td: td, info: inf }; td.classList.add('fc-pick'); if (m.sel.has(k)) td.classList.add('fc-oc');
-      td.onclick = () => {
-        if (toque === 'col') lote(Object.keys(cel).filter(x => cel[x].info.c === inf.c));
-        else if (toque === 'lin') lote(Object.keys(cel).filter(x => cel[x].info.h === inf.h && cel[x].info.r === inf.r));
-        else { alterna(k); atualiza(); }
-      };
+      cel[k] = { td: td, info: inf }; td.classList.add('fc-pick'); if (m.sel.has(k)) marca(td, true);
+      td.onclick = () => { alterna(k); atualiza(); };
     });
     v.esc.appendChild(info.folha);
   } catch (e) { vazio(box, 'Não foi possível mostrar esta tabela.'); return; }
   const tit = document.createElement('h3'); tit.textContent = t.nome; tit.style.margin = '0 0 4px'; box.appendChild(tit);
-  const dica = document.createElement('div'); dica.className = 'cv-sub'; dica.textContent = 'Toque numa célula (inclusive nos cabeçalhos) para escondê-la. Use o seletor abaixo para escolher a coluna ou a linha inteira de uma vez.'; box.appendChild(dica);
+  const dica = document.createElement('div'); dica.className = 'cv-sub'; dica.textContent = 'Toque numa célula (inclusive nos cabeçalhos) para escondê-la. Toque de novo para desfazer.'; box.appendChild(dica);
   const barra = document.createElement('div'); barra.className = 'fc-barra';
-  const seg = document.createElement('div'); seg.className = 'fc-seg';
-  [['cel', 'Tocar escolhe: célula'], ['col', 'coluna'], ['lin', 'linha']].forEach(([v2, nome]) => {
-    const b = document.createElement('button'); b.textContent = nome; if (v2 === toque) b.className = 'on';
-    b.onclick = () => { toque = v2; seg.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; seg.appendChild(b);
-  });
-  barra.appendChild(seg);
-  const b1 = document.createElement('button'); b1.className = 'cv-btn'; b1.textContent = 'Todo o corpo'; b1.onclick = () => { corpo().forEach(k => alterna(k, true)); atualiza(); };
-  const b3 = document.createElement('button'); b3.className = 'cv-btn'; b3.textContent = 'Tudo (com cabeçalhos)'; b3.onclick = () => { Object.keys(cel).forEach(k => alterna(k, true)); atualiza(); };
-  const b2 = document.createElement('button'); b2.className = 'cv-btn'; b2.textContent = 'Limpar'; b2.onclick = () => { Object.keys(cel).forEach(k => { if (m.sel.has(k)) alterna(k, false); }); atualiza(); };
-  barra.appendChild(b1); barra.appendChild(b3); barra.appendChild(b2); box.appendChild(barra);
-  mostraVista(box, v); box.appendChild(barraZoom(v)); atualiza(); box.appendChild(cont);
+  const b2 = document.createElement('button'); b2.className = 'cv-btn'; b2.textContent = 'Limpar escolhas'; b2.onclick = () => { Object.keys(cel).forEach(k => { if (m.sel.has(k)) alterna(k, false); }); atualiza(); };
+  barra.appendChild(b2); box.appendChild(barra);
+  mostraVista(box, v); atualiza(); box.appendChild(cont);
+  const lc = document.createElement('div'); lc.className = 'es-cores';
+  const campo = (rot, chave) => {
+    const l = document.createElement('label'); l.textContent = rot; const i = document.createElement('input'); i.type = 'color'; i.value = m[chave];
+    i.oninput = () => { m[chave] = i.value; aplicaCores(v.vista, { m: m.corMasc, a: m.corAlvo }); }; l.appendChild(i); lc.appendChild(l);
+  };
+  campo('Cor das máscaras', 'corMasc'); campo('Cor da célula que você vai adivinhar', 'corAlvo'); box.appendChild(lc);
   const modos = [['ocultaUma', 'Esconder uma, adivinhar uma', 'Em cada cartão, só a célula da vez fica escondida. As outras marcadas ficam visíveis como pista.'],
                  ['ocultaTodas', 'Esconder todas, adivinhar uma', 'Em cada cartão, todas as células marcadas ficam escondidas, e você tenta lembrar a da vez.']];
   modos.forEach(([v2, nome, desc]) => {
@@ -3606,10 +3600,10 @@ async function salvarMontagem() {
     if (m.item) {
       const antigos = m.item.cartoes || {}, manter = {};
       oc.forEach(k => { if (antigos['k' + k]) manter['k' + k] = antigos['k' + k]; });
-      await updateDoc(doc(colI(m.deckId), m.item.id), { modo: m.modo, oclusoes: oc, forma: forma, cartoes: manter });
-      Object.assign(m.item, { modo: m.modo, oclusoes: oc, forma: forma, cartoes: manter });
+      await updateDoc(doc(colI(m.deckId), m.item.id), { modo: m.modo, oclusoes: oc, forma: forma, cartoes: manter, corMasc: m.corMasc, corAlvo: m.corAlvo });
+      Object.assign(m.item, { modo: m.modo, oclusoes: oc, forma: forma, cartoes: manter, corMasc: m.corMasc, corAlvo: m.corAlvo });
     } else {
-      const reg = { tabelaId: m.tabelaId, modo: m.modo, oclusoes: oc, forma: forma, cartoes: {}, criadoEm: new Date().toISOString() };
+      const reg = { tabelaId: m.tabelaId, modo: m.modo, oclusoes: oc, forma: forma, cartoes: {}, corMasc: m.corMasc, corAlvo: m.corAlvo, criadoEm: new Date().toISOString() };
       const r = await addDoc(colI(m.deckId), reg); (cacheI[m.deckId] = cacheI[m.deckId] || []).push({ id: r.id, ...reg });
     }
     await atualizaContagem(m.deckId);
@@ -3702,10 +3696,6 @@ window.desfazerResposta = function () {
   updateDoc(doc(colI(d), u.c.it.id), { ['cartoes.k' + u.c.k]: u.antes ? u.antes : deleteField() }).catch(() => {});
   est.atual = u.c; est.mostrou = false; est.semMasc = false; est.ultimo = null; est.aviso = ''; render();
 };
-const hexOk = c => /^#[0-9a-fA-F]{6}$/.test(c || '');
-function lerCores() { let o = {}; try { o = JSON.parse(localStorage.getItem('tabeLaLaMascaras') || '{}'); } catch (e) {} return { m: hexOk(o.m) ? o.m : '#6b5f85', a: hexOk(o.a) ? o.a : '#e0a100' }; }
-function contraste(hex) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1f1d24' : '#ffffff'; }
-function aplicaCores(vista, c) { vista.style.setProperty('--mascara', c.m); vista.style.setProperty('--mascara-alvo', c.a); vista.style.setProperty('--mascara-alvo-tx', contraste(c.a)); }
 function telaEstudo(box, bc) {
   const dk = (cacheD || []).find(x => x.id === est.deckId);
   bc.textContent = 'Estudando: ' + (dk ? dk.nome : '');
@@ -3726,7 +3716,7 @@ function telaEstudo(box, bc) {
     box.appendChild(fim); return;
   }
   const t = cacheT.find(x => x.id === c.it.tabelaId), oc = new Set(c.it.oclusoes || []), todas = c.it.modo === 'ocultaTodas';
-  const v = criaVista(), cores = lerCores(); aplicaCores(v.vista, cores);
+  const v = criaVista(); aplicaCores(v.vista, { m: hexOk(c.it.corMasc) ? c.it.corMasc : COR_PADRAO.m, a: hexOk(c.it.corAlvo) ? c.it.corAlvo : COR_PADRAO.a });
   const oculta = (td, alvo) => {
     td.classList.add('fc-hid'); if (alvo) td.classList.add('fc-alvo');
     td.style.setProperty('background', alvo ? 'var(--mascara-alvo)' : 'var(--mascara)', 'important'); td.style.setProperty('color', 'transparent', 'important');
@@ -3739,7 +3729,7 @@ function telaEstudo(box, bc) {
       else if (todas && !(est.mostrou && est.semMasc)) oculta(td, false);
     }).folha);
   } catch (e) { v.esc.textContent = 'Não foi possível mostrar esta tabela.'; }
-  mostraVista(box, v); box.appendChild(barraZoom(v));
+  mostraVista(box, v);
   if (!est.mostrou) {
     const mb = document.createElement('button'); mb.className = 'cv-btn pri'; mb.style.cssText = 'width:100%;padding:14px;margin-top:6px'; mb.textContent = 'Mostrar resposta'; mb.onclick = () => window.mostrarResposta(); box.appendChild(mb);
   } else {
@@ -3752,13 +3742,6 @@ function telaEstudo(box, bc) {
     });
     box.appendChild(g);
   }
-  const lc = document.createElement('div'); lc.className = 'es-cores';
-  const campo = (rot, chave) => {
-    const l = document.createElement('label'); l.textContent = rot; const i = document.createElement('input'); i.type = 'color'; i.value = cores[chave];
-    i.oninput = () => { cores[chave] = i.value; try { localStorage.setItem('tabeLaLaMascaras', JSON.stringify(cores)); } catch (e) {} aplicaCores(v.vista, cores); };
-    l.appendChild(i); lc.appendChild(l);
-  };
-  campo('Cor das máscaras', 'm'); campo('Cor da célula da vez', 'a'); box.appendChild(lc);
   if (est.ultimo) { const dz = document.createElement('button'); dz.className = 'cv-btn'; dz.style.marginTop = '6px'; dz.textContent = '↶ Desfazer a última resposta'; dz.onclick = () => window.desfazerResposta(); box.appendChild(dz); }
   const at = document.createElement('div'); at.className = 'cv-sub'; at.style.marginTop = '10px'; at.textContent = 'Atalhos: espaço mostra a resposta (e marca Bom depois); 1, 2, 3 e 4 escolhem o botão; Z desfaz.'; box.appendChild(at);
 }
@@ -3904,8 +3887,6 @@ onAuthStateChanged(auth, async (user) => {
 </script>
 </body>
 </html>
-
-
 
 
 
