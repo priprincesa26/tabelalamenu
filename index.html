@@ -1153,6 +1153,70 @@ i.n0{background:#ece9f1}i.n1{background:#d5c8ec}i.n2{background:#ac94d6}i.n3{bac
 .st-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+/* ===== Aparência: claro/escuro e cor base ===== */
+#cadView{--base:#5b3f8c;--acento:#5b3f8c;--acento-tx:#fff;--hd-bg:#5b3f8c;--hd-fg:#fff;
+--hd-soft:color-mix(in srgb,var(--hd-fg) 13%,transparent);--hd-line:color-mix(in srgb,var(--hd-fg) 28%,transparent);
+--cart:#fff;--ink:#1f1d24;--ui-muted:#78737f;--fundo:color-mix(in srgb,var(--base) 9%,#fff);
+--ui-line:color-mix(in srgb,var(--base) 16%,#e8e6ec);--ui-soft:color-mix(in srgb,var(--base) 6%,#fff);--suave:color-mix(in srgb,var(--acento) 10%,var(--cart));
+background:var(--fundo);color:var(--ink);color-scheme:light}
+#cadView.escuro{--cart:color-mix(in srgb,var(--base) 9%,#1d1c22);--ink:#f1eff5;--ui-muted:#a7a2b1;--fundo:color-mix(in srgb,var(--base) 9%,#111014);
+--ui-line:color-mix(in srgb,var(--base) 20%,#34323b);--ui-soft:color-mix(in srgb,var(--base) 11%,#25232b);color-scheme:dark}
+#cadView :is(.cv-item,.cv-card,.cv-btn,.cv-up,.cv-dest,.cv-acoes button,.fc-modo,.cv-banner,.cv-empty,.dk-lista,.st-bloco,.dk-capa,.hm-ano button,.cv-card-mais){background:var(--cart);color:var(--ink);border-color:var(--ui-line)}
+#cadView .cv-empty{color:var(--ui-muted)}
+#cadView .cv-item{border-left-color:var(--acento)}
+#cadView .cv-btn.pri{background:var(--acento);border-color:var(--acento);color:var(--acento-tx)}
+#cadView .cv-btn.es-desfazer{background:transparent;border-color:transparent;color:var(--ui-muted)}
+#cadView :is(.cv-row:hover,.dk-linha:not(.dk-cab):hover,.tree-it:hover,.tree-it.sel,.cv-ico,.st-nums div){background:var(--suave)}
+#cadView .dk-item{border-top-color:var(--ui-line)}
+#cadView .dk-item.sub{background:var(--ui-soft)}
+#cadView :is(.pg-trilho,.st-faixa){background:var(--ui-line)}
+#cadView .fc-modo.on{border-color:var(--acento)}
+#cadView .cv-acoes .perigo{color:#d0453b}
+#cadView .es-folha{color:#1f1d24;border-radius:14px}
+#cadView.escuro .es-folha{background:#fff}
+#cadView.escuro .n-az{color:#7fb0ff}#cadView.escuro .n-vm{color:#ff8a7e}#cadView.escuro .n-vd{color:#6fd39a}
+#cadView.escuro .dk-num.zero{color:#6f6a79}
+#cadView i.n0{background:var(--ui-line)}
+#cadView i.n1{background:color-mix(in srgb,var(--acento) 40%,var(--cart))}
+#cadView i.n2{background:color-mix(in srgb,var(--acento) 52%,var(--cart))}
+#cadView i.n3{background:color-mix(in srgb,var(--acento) 76%,var(--cart))}
+#cadView i.n4{background:var(--acento)}
+@media (max-width:800px){#cadView .dk-num{background:var(--ui-soft)}}
+.hm-seq{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;font-size:.85rem;color:var(--ui-muted)}
+.hm-seq i{color:var(--acento);margin-right:7px}
+.hm-seq b{color:var(--ink);font-size:1.15rem}
+/* painel de aparência */
+.ap-painel{position:absolute;right:14px;z-index:5;width:min(290px,calc(100vw - 28px));background:var(--cart);color:var(--ink);border:1px solid var(--ui-line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:16px}
+.ap-painel[hidden]{display:none}
+.ap-painel p{margin:0 0 8px;font-weight:600;font-size:.82rem}
+.ap-modos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.ap-modos button{border:1px solid var(--ui-line);background:transparent;color:var(--ink);border-radius:999px;padding:9px;cursor:pointer;font:500 .82rem var(--ui-font)}
+.ap-modos button.on{background:var(--acento);border-color:var(--acento);color:var(--acento-tx)}
+.ap-cores{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center}
+.ap-cores button{width:34px;height:34px;border-radius:50%;border:2px solid var(--cart);cursor:pointer}
+.ap-cores button.on{box-shadow:0 0 0 2px var(--ink)}
+.ap-livre{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:.82rem}
+.ap-livre input{width:46px;height:32px;padding:0;border:1px solid var(--ui-line);border-radius:8px;background:none;cursor:pointer}
+/* cadernos compactos */
+#cadView .cv-body:not(.fc){flex:0 1 auto;grid-template-columns:200px minmax(0,1fr);grid-template-rows:minmax(0,1fr);width:calc(100% - 28px);max-width:980px;margin:18px auto;background:var(--cart);border:1px solid var(--ui-line);border-radius:18px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.07)}
+.cv-body:not(.fc) #cvTree{padding:12px 8px;border-right:1px solid var(--ui-line)}
+.cv-body:not(.fc) .cv-main{padding:14px 16px}
+.cv-body:not(.fc) .cv-nav{margin-bottom:10px}
+.cv-body:not(.fc) .cv-estante{grid-template-columns:minmax(0,1fr);gap:8px;margin:0}
+.cv-body:not(.fc) .cv-item{box-shadow:none;border-radius:4px 12px 12px 4px}
+.cv-body:not(.fc) .cv-row{padding:10px 12px}
+.cv-body:not(.fc) .cv-ico{width:34px;height:34px;border-radius:9px}
+.cv-body:not(.fc) .cv-rot{font-size:1.15rem;margin:10px 2px 8px}
+.cv-body:not(.fc) .cv-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:0}
+.cv-body:not(.fc) .cv-card{box-shadow:none;border-radius:12px}
+.cv-body:not(.fc) .cv-empty{margin:0;padding:22px 14px}
+@media (max-width:800px){
+#cadView .cv-body:not(.fc){grid-template-columns:minmax(0,1fr);width:calc(100% - 16px);margin:8px auto}
+.cv-body:not(.fc) .cv-main{padding:12px 10px}
+.cv-body:not(.fc) .cv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#cadView #cvTree{background:var(--cart)}
+
 </style>
 </head>
 <body>
@@ -1662,6 +1726,14 @@ i.n0{background:#ece9f1}i.n1{background:#d5c8ec}i.n2{background:#ac94d6}i.n3{bac
         <span class="ac" id="acF" hidden>
             <button class="cv-pri" onclick="novoBaralho()"><i class="fas fa-plus"></i><span>Novo baralho</span></button>
         </span>
+        <button id="apBotao" type="button"><i class="fas fa-palette"></i><span>Aparência</span></button>
+    </div>
+    <div class="ap-painel" id="apPainel" hidden>
+        <p>Modo</p>
+        <div class="ap-modos"><button type="button" id="apClaro">Claro</button><button type="button" id="apEscuro">Escuro</button></div>
+        <p>Cor base</p>
+        <div class="ap-cores" id="apCores"></div>
+        <label class="ap-livre">Outra cor <input type="color" id="apCor"></label>
     </div>
     <div class="cv-body" id="cvBody">
         <aside id="cvTree"></aside>
@@ -3712,6 +3784,11 @@ function painelEstatisticas(box) {
     grade.appendChild(c); total += q; if (q) dias++; if (k === hk) semanaHoje = semana;
     if (d.getDate() === 1) { const m = document.createElement('span'); m.textContent = d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''); m.style.gridColumn = semana + 1; meses.appendChild(m); }
   }
+  let melhor = 0, corrida = 0, anterior = null;
+  Object.keys(h).filter(k => qtd(k)).sort().forEach(k => { const t = Date.parse(k + 'T12:00:00Z'); corrida = anterior !== null && t - anterior === 86400000 ? corrida + 1 : 1; anterior = t; melhor = Math.max(melhor, corrida); });
+  const sq = document.createElement('div'); sq.className = 'hm-seq';
+  sq.innerHTML = '<span><i class="fas fa-fire"></i><b>' + seq + '</b> ' + (seq === 1 ? 'dia seguido' : 'dias seguidos') + '</span><span><i class="fas fa-trophy"></i>Maior sequência: <b>' + melhor + '</b> ' + (melhor === 1 ? 'dia' : 'dias') + '</span>';
+  mapa.appendChild(sq);
   rolo.append(meses, grade); mapa.appendChild(rolo);
   const rod = document.createElement('div'); rod.className = 'hm-rod';
   rod.innerHTML = '<span>' + pl(total, 'resposta', 'respostas') + ' em ' + pl(dias, 'dia', 'dias') + '</span><span class="hm-leg">Menos <i class="n0"></i><i class="n1"></i><i class="n2"></i><i class="n3"></i><i class="n4"></i> Mais</span>';
@@ -4120,6 +4197,47 @@ window.novaPastaNuvem = async function () {
   moverItem = null; render();
 };
 
+// ===== Aparência dos cadernos e flashcards =====
+const VISUAL_PADRAO = { escuro: false, cor: '#5b3f8c' };
+const CORES_BASE = ['#5b3f8c', '#9370db', '#d6568c', '#b3364a', '#d9772b', '#2f7d5b', '#1f8a8a', '#2a6fd6', '#24365e', '#4a4a52'];
+let visual = Object.assign({}, VISUAL_PADRAO);
+const chaveVisual = () => 'tabeLaLaVisual:' + auth.currentUser.uid;
+function luz(hex) { const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
+const razao = (a, b) => (Math.max(luz(a), luz(b)) + 0.05) / (Math.min(luz(a), luz(b)) + 0.05);
+const mistura = (a, b, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - p) + parseInt(b.slice(i, i + 2), 16) * p).toString(16).padStart(2, '0')).join('');
+const textoSobre = c => razao(c, '#ffffff') >= razao(c, '#1f1d24') ? '#ffffff' : '#1f1d24';
+function aplicaVisual() {
+  const v = $('cadView'), cor = visual.cor;
+  // Ajusta o destaque para continuar legível no claro e no escuro.
+  let acento = cor; for (let p = 0.1; p <= 0.9 && razao(acento, visual.escuro ? '#1d1c22' : '#ffffff') < 4; p += 0.1) acento = mistura(cor, visual.escuro ? '#ffffff' : '#000000', p);
+  v.classList.toggle('escuro', visual.escuro);
+  [['--base', cor], ['--acento', acento], ['--acento-tx', textoSobre(acento)], ['--hd-bg', cor], ['--hd-fg', textoSobre(cor)]].forEach(x => v.style.setProperty(x[0], x[1]));
+  $('apClaro').classList.toggle('on', !visual.escuro); $('apEscuro').classList.toggle('on', visual.escuro);
+  $('apCor').value = cor;
+  [...$('apCores').children].forEach(b => b.classList.toggle('on', b.dataset.cor === cor));
+}
+function mudaVisual(novo, salvar) {
+  visual = Object.assign({}, visual, novo); aplicaVisual();
+  if (!salvar || !auth.currentUser) return;
+  try { localStorage.setItem(chaveVisual(), JSON.stringify(visual)); } catch (e) {}
+  setDoc(doc(db, 'users', auth.currentUser.uid), { aparencia: visual }, { merge: true }).catch(() => {});
+}
+const visualValido = o => o && hexOk(o.cor) ? { escuro: !!o.escuro, cor: o.cor.toLowerCase() } : null;
+async function carregarVisual() {
+  let local = null;
+  try { local = visualValido(JSON.parse(localStorage.getItem(chaveVisual()))); } catch (e) {}
+  visual = local || Object.assign({}, VISUAL_PADRAO); aplicaVisual();
+  const antes = visual;
+  try { const sn = await getDoc(doc(db, 'users', auth.currentUser.uid)); const n = visualValido(sn.exists() && sn.data().aparencia); if (n && visual === antes) { visual = n; aplicaVisual(); } } catch (e) {}
+}
+CORES_BASE.forEach(c => { const b = document.createElement('button'); b.dataset.cor = c; b.style.background = c; b.setAttribute('aria-label', 'Usar a cor ' + c); b.onclick = () => mudaVisual({ cor: c }, true); $('apCores').appendChild(b); });
+$('apClaro').onclick = () => mudaVisual({ escuro: false }, true);
+$('apEscuro').onclick = () => mudaVisual({ escuro: true }, true);
+$('apCor').oninput = () => mudaVisual({ cor: $('apCor').value }, false);
+$('apCor').onchange = () => mudaVisual({ cor: $('apCor').value }, true);
+$('apBotao').onclick = () => { const p = $('apPainel'); p.style.top = (document.querySelector('.cv-top').getBoundingClientRect().bottom + 8) + 'px'; p.hidden = !p.hidden; };
+$('cadView').addEventListener('click', e => { if (!e.target.closest('#apPainel, #apBotao')) $('apPainel').hidden = true; });
+
 function abrirNuvem(item) {
   if (!confirm('Abrir esta tabela vai substituir a tabela que está na tela agora. Se quiser guardar a atual, salve antes. Deseja continuar?')) return;
   try {
@@ -4139,6 +4257,7 @@ window.abrirModalNuvem = async function () {
   if (!auth.currentUser) { alert('Entre na sua conta primeiro.'); return; }
   moverItem = null; escolhaPara = null; mont = null; deckAtual = null; abaAtual = 'c'; syncAbas();
   document.getElementById('cadView').hidden = false; document.body.style.overflow = 'hidden';
+  document.getElementById('apPainel').hidden = true; carregarVisual();
   document.getElementById('cloudCrumb').innerHTML = '';
   document.getElementById('cvTree').innerHTML = '';
   document.getElementById('cvUp').style.display = 'none';
