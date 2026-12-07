@@ -914,6 +914,9 @@ html.modal-open,body.modal-open{overflow:hidden}
 /* ===== Login TabeLaLa ===== */
 #authOverlay{position:fixed;inset:0;z-index:100000;background:linear-gradient(160deg,#130A24,#2a1450);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Quicksand',sans-serif}
 #authOverlay[hidden]{display:none}
+#authOverlay .auth-wait{display:none;color:#E3DEED;font-size:1.05rem;text-align:center}
+#authOverlay.carregando .auth-card{display:none}
+#authOverlay.carregando .auth-wait{display:block}
 .auth-card{width:100%;max-width:380px;background:#1D1037;border:1px solid #8059CF;border-radius:16px;padding:28px 24px;color:#E3DEED;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .auth-card h2{margin:0 0 4px;font-family:'Pacifico',cursive;font-weight:400;font-size:2rem;color:#A98DE2;text-align:center}
 .auth-card .auth-sub{text-align:center;font-size:.9rem;margin:0 0 18px;opacity:.8}
@@ -929,13 +932,16 @@ html.modal-open,body.modal-open{overflow:hidden}
 #authMsg.erro{color:#ff9aa8}#authMsg.ok{color:#9be3b0}
 #authUserBtn{display:none;align-items:center;gap:6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #authLogoutBtn{display:none}
+#cloudCrumb{margin:8px 0;font-size:.95rem}
+#cloudCrumb button{background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0 2px}
 #authUserNome{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:1200px){#authUserNome,#authLogoutBtn span{display:none}}
 </style>
 </head>
 <body>
 
-<div id="authOverlay">
+<div id="authOverlay" class="carregando">
+  <div class="auth-wait" id="authWait">Carregando...</div>
   <div class="auth-card">
     <h2>TabeLaLa</h2>
     <p class="auth-sub">Entre para montar e guardar suas tabelas</p>
@@ -1180,7 +1186,7 @@ html.modal-open,body.modal-open{overflow:hidden}
 <div class="menu-panel" id="menuArquivo">
     <div class="mi-pair">
         <button class="mi-card" onclick="salvarNuvem(false)"><b><i class="fas fa-cloud-arrow-up"></i>Salvar na nuvem</b><small>Guarda na sua conta, em qualquer aparelho.</small></button>
-        <button class="mi-card" onclick="abrirModalNuvem()"><b><i class="fas fa-cloud"></i>Minhas tabelas</b><small>Abre as tabelas guardadas na nuvem.</small></button>
+        <button class="mi-card" onclick="abrirModalNuvem()"><b><i class="fas fa-cloud"></i>Meus cadernos</b><small>Cadernos, pastas e tabelas da nuvem.</small></button>
     </div>
     <div class="mi-pair">
         <button class="mi-card" onclick="saveToRecent()"><b><i class="far fa-floppy-disk"></i>Salvar neste dispositivo</b><small>Salva a tabela apenas neste navegador.</small></button>
@@ -1429,11 +1435,13 @@ html.modal-open,body.modal-open{overflow:hidden}
 <!-- Modal das Tabelas Recentes -->
 <div id="cloudModal" class="modal">
     <div class="modal-content">
-        <h2>Minhas tabelas na nuvem</h2>
-        <p class="recent-intro">Estas tabelas ficam guardadas na sua conta e aparecem em qualquer aparelho em que você entrar.</p>
+        <h2>Meus cadernos</h2>
+        <p class="recent-intro">Organize suas tabelas em cadernos, pastas e subpastas. Tudo fica guardado na sua conta.</p>
+        <div id="cloudCrumb"></div>
         <div id="cloudList" class="recent-list"></div>
         <div class="modal-actions">
-            <button class="modal-btn" onclick="salvarNuvem(true)"><i class="fas fa-cloud-arrow-up"></i> Salvar a tabela atual como nova</button>
+            <button class="modal-btn" id="cloudNovaPasta" onclick="novaPastaNuvem()"><i class="fas fa-folder-plus"></i> Novo caderno</button>
+            <button class="modal-btn" onclick="salvarNuvem(true)"><i class="fas fa-cloud-arrow-up"></i> Salvar a tabela atual aqui</button>
             <button class="modal-btn modal-btn-secondary" onclick="fecharModalNuvem()"><i class="fas fa-times"></i> Fechar</button>
         </div>
     </div>
@@ -2977,6 +2985,7 @@ toggleEditDock(dockPref !== '0');
 window.addEventListener('load', () => setTimeout(() => { setHeaderMode($('headerMode').value || 'both', false); applyWrap(false); HP = hSnap(); hButtons(); syncFixedLayout(); rq(); }, 80));
 </script>
 
+<script>setTimeout(function(){var o=document.getElementById("authOverlay"),w=document.getElementById("authWait");if(o&&w&&o.classList.contains("carregando")){w.textContent="Está demorando. Verifique sua internet e recarregue a página."}},10000);</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -3068,12 +3077,19 @@ $('authUserBtn').addEventListener('click', async () => {
 });
 
 
-// ===== Tabelas na nuvem =====
+// ===== Cadernos, pastas e tabelas na nuvem =====
 const KCID = 'tabeLaLaCloudId';
 function cid() { const u = auth.currentUser; if (!u) return null; const v = localStorage.getItem(KCID) || ''; return v.indexOf(u.uid + ':') === 0 ? v.slice(u.uid.length + 1) : null; }
 function setCid(id) { const u = auth.currentUser; if (!u) return; try { if (id) localStorage.setItem(KCID, u.uid + ':' + id); else localStorage.removeItem(KCID); } catch (e) {} }
 function nomeAtual() { let n = document.getElementById('customTitle').textContent.replace(/\s+/g, ' ').trim(); if (!n) n = 'Tabela sem título'; if (n.length > 60) n = n.slice(0, 57) + '...'; return n; }
-function colNuvem() { return collection(db, 'users', auth.currentUser.uid, 'tabelas'); }
+function colT() { return collection(db, 'users', auth.currentUser.uid, 'tabelas'); }
+function colP() { return collection(db, 'users', auth.currentUser.uid, 'pastas'); }
+let cacheP = null, cacheT = null, pastaAtual = null, moverItem = null;
+const ordena = (a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR');
+async function carregarPastas() { const sn = await getDocs(colP()); cacheP = []; sn.forEach(d => cacheP.push({ id: d.id, ...d.data() })); }
+async function carregarTabelas() { const sn = await getDocs(colT()); cacheT = []; sn.forEach(d => cacheT.push({ id: d.id, ...d.data() })); }
+function trilha(id) { const out = []; let x = id, g = 0; while (x && g++ < 30) { const p = (cacheP || []).find(q => q.id === x); if (!p) break; out.unshift(p); x = p.paiId || null; } return out; }
+function aberto() { return document.getElementById('cloudModal').style.display === 'flex'; }
 
 window.salvarNuvem = async function (nova) {
   const u = auth.currentUser;
@@ -3084,51 +3100,122 @@ window.salvarNuvem = async function (nova) {
   let id = nova ? null : cid();
   if (id && !confirm('Você abriu esta tabela da nuvem. OK = atualizar a tabela salva. Cancelar = salvar como uma nova.')) id = null;
   const agora = new Date().toISOString();
-  const col = colNuvem();
   try {
+    if (pastaAtual && !cacheP) await carregarPastas();
     let feito = false;
     if (id) {
-      try { await updateDoc(doc(col, id), { nome: nomeAtual(), data: data, atualizadoEm: agora }); feito = true; alert('Tabela atualizada na nuvem!'); }
-      catch (e) { if (e.code !== 'not-found') throw e; }
+      try {
+        await updateDoc(doc(colT(), id), { nome: nomeAtual(), data: data, atualizadoEm: agora });
+        if (cacheT) { const t = cacheT.find(x => x.id === id); if (t) { t.nome = nomeAtual(); t.data = data; t.atualizadoEm = agora; } }
+        feito = true; alert('Tabela atualizada na nuvem!');
+      } catch (e) { if (e.code !== 'not-found') throw e; }
     }
     if (!feito) {
-      const r = await addDoc(col, { nome: nomeAtual(), data: data, pastaId: null, criadoEm: agora, atualizadoEm: agora });
+      const reg = { nome: nomeAtual(), data: data, pastaId: pastaAtual || null, criadoEm: agora, atualizadoEm: agora };
+      const r = await addDoc(colT(), reg);
       setCid(r.id);
-      alert('Tabela salva na nuvem!');
+      if (cacheT) cacheT.push({ id: r.id, ...reg });
+      const cam = trilha(pastaAtual).map(p => p.nome);
+      alert('Tabela salva na nuvem' + (cam.length ? ' em: ' + cam.join(' > ') : '') + '!');
     }
-    if (document.getElementById('cloudModal').style.display === 'flex') await renderNuvem();
+    if (aberto()) render();
   } catch (e) { alert('Não foi possível salvar agora. Verifique a internet e tente de novo.'); }
 };
 
-async function renderNuvem() {
-  const box = document.getElementById('cloudList');
-  box.innerHTML = '';
-  const aviso = (t) => { const p = document.createElement('p'); p.className = 'recent-empty'; p.textContent = t; box.appendChild(p); };
-  let itens = [];
-  try {
-    const snap = await getDocs(query(colNuvem(), orderBy('atualizadoEm', 'desc')));
-    snap.forEach(d => itens.push({ id: d.id, ...d.data() }));
-  } catch (e) { aviso('Não foi possível carregar suas tabelas agora. Verifique a internet.'); return; }
-  if (!itens.length) { aviso('Você ainda não salvou nenhuma tabela na nuvem. Use "Salvar na nuvem" no menu Arquivo.'); return; }
-  itens.forEach(function (item) {
-    const row = document.createElement('div'); row.className = 'recent-item';
-    const info = document.createElement('div'); info.className = 'recent-info';
-    const n = document.createElement('div'); n.className = 'recent-name'; n.textContent = item.nome;
-    const dt = document.createElement('div'); dt.className = 'recent-date';
-    dt.textContent = 'Atualizada em ' + new Date(item.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-    info.appendChild(n); info.appendChild(dt); row.appendChild(info);
-    const acoes = document.createElement('div'); acoes.className = 'recent-actions';
-    const ab = document.createElement('button'); ab.className = 'modal-btn recent-open'; ab.innerHTML = '<i class="fas fa-pen"></i> Abrir';
-    ab.onclick = function () { abrirNuvem(item); };
-    const ex = document.createElement('button'); ex.className = 'modal-btn recent-del'; ex.innerHTML = '<i class="fas fa-trash"></i> Excluir';
-    ex.onclick = async function () {
-      if (!confirm('Excluir esta tabela da nuvem? Não dá para desfazer.')) return;
-      try { await deleteDoc(doc(colNuvem(), item.id)); if (cid() === item.id) setCid(null); } catch (e) { alert('Não foi possível excluir agora.'); }
-      renderNuvem();
-    };
-    acoes.appendChild(ab); acoes.appendChild(ex); row.appendChild(acoes); box.appendChild(row);
+function btn(txt, icone, cls, fn) { const b = document.createElement('button'); b.className = 'modal-btn ' + cls; b.innerHTML = '<i class="fas ' + icone + '"></i> ' + txt; b.onclick = fn; return b; }
+function linha(icone, nome, sub, botoes) {
+  const row = document.createElement('div'); row.className = 'recent-item';
+  const info = document.createElement('div'); info.className = 'recent-info';
+  const n = document.createElement('div'); n.className = 'recent-name'; n.textContent = icone + ' ' + nome;
+  const d = document.createElement('div'); d.className = 'recent-date'; d.textContent = sub;
+  info.appendChild(n); info.appendChild(d); row.appendChild(info);
+  const ac = document.createElement('div'); ac.className = 'recent-actions'; botoes.forEach(x => ac.appendChild(x)); row.appendChild(ac);
+  return row;
+}
+function render() {
+  const box = document.getElementById('cloudList'), bc = document.getElementById('cloudCrumb');
+  box.innerHTML = ''; bc.innerHTML = '';
+  if (!cacheP || !cacheT) return;
+  if (pastaAtual && !cacheP.some(p => p.id === pastaAtual)) pastaAtual = null;
+  document.getElementById('cloudNovaPasta').innerHTML = '<i class="fas fa-folder-plus"></i> ' + (pastaAtual ? 'Nova pasta' : 'Novo caderno');
+  if (moverItem) { renderMover(box, bc); return; }
+  [{ id: null, nome: 'Início' }].concat(trilha(pastaAtual)).forEach((p, i) => {
+    if (i) bc.appendChild(document.createTextNode(' › '));
+    const b = document.createElement('button'); b.textContent = p.nome; b.onclick = () => { pastaAtual = p.id; render(); }; bc.appendChild(b);
+  });
+  const pastas = cacheP.filter(p => (p.paiId || null) === pastaAtual).sort(ordena);
+  const tabs = cacheT.filter(t => (t.pastaId || null) === pastaAtual).sort((a, b) => String(b.atualizadoEm).localeCompare(String(a.atualizadoEm)));
+  if (!pastas.length && !tabs.length) {
+    const p = document.createElement('p'); p.className = 'recent-empty';
+    p.textContent = pastaAtual ? 'Esta pasta está vazia. Use "Salvar a tabela atual aqui" ou crie uma subpasta.' : 'Nada por aqui ainda. Crie um caderno ou salve a tabela atual.';
+    box.appendChild(p);
+  }
+  pastas.forEach(p => {
+    const nP = cacheP.filter(q => q.paiId === p.id).length, nT = cacheT.filter(t => t.pastaId === p.id).length;
+    const sub = nT + (nT === 1 ? ' tabela' : ' tabelas') + (nP ? ' · ' + nP + (nP === 1 ? ' pasta' : ' pastas') : '');
+    box.appendChild(linha(pastaAtual ? '📁' : '📓', p.nome, sub, [
+      btn('Abrir', 'fa-folder-open', 'recent-open', () => { pastaAtual = p.id; render(); }),
+      btn('Renomear', 'fa-pen', '', () => renomearPasta(p)),
+      btn('Excluir', 'fa-trash', 'recent-del', () => excluirPasta(p))
+    ]));
+  });
+  tabs.forEach(t => {
+    box.appendChild(linha('📋', t.nome, 'Atualizada em ' + new Date(t.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }), [
+      btn('Abrir', 'fa-pen', 'recent-open', () => abrirNuvem(t)),
+      btn('Mover', 'fa-folder-tree', '', () => { moverItem = t; render(); }),
+      btn('Excluir', 'fa-trash', 'recent-del', () => excluirTabela(t))
+    ]));
   });
 }
+function renderMover(box, bc) {
+  bc.textContent = 'Mover "' + moverItem.nome + '" para:';
+  const destinos = [{ id: null, nome: 'Início (tabelas soltas)', nivel: 0 }];
+  cacheP.map(p => ({ p: p, cam: trilha(p.id) }))
+    .sort((a, b) => a.cam.map(x => x.nome).join('/').localeCompare(b.cam.map(x => x.nome).join('/'), 'pt-BR'))
+    .forEach(o => destinos.push({ id: o.p.id, nome: o.p.nome, nivel: o.cam.length }));
+  destinos.forEach(d => {
+    const b = document.createElement('button'); b.className = 'modal-btn';
+    b.style.display = 'block'; b.style.margin = '4px 0 4px ' + (d.nivel * 18) + 'px';
+    b.textContent = (d.id ? '📁 ' : '🏠 ') + d.nome + ((moverItem.pastaId || null) === d.id ? ' (aqui)' : '');
+    b.onclick = () => moverPara(d.id); box.appendChild(b);
+  });
+  box.appendChild(btn('Cancelar', 'fa-times', 'modal-btn-secondary', () => { moverItem = null; render(); }));
+}
+async function moverPara(id) {
+  const t = moverItem;
+  if ((t.pastaId || null) !== id) {
+    try { await updateDoc(doc(colT(), t.id), { pastaId: id }); t.pastaId = id; } catch (e) { alert('Não foi possível mover agora.'); }
+  }
+  moverItem = null; render();
+}
+async function renomearPasta(p) {
+  const n = prompt('Novo nome:', p.nome); if (n === null) return;
+  const nome = n.trim().slice(0, 60); if (!nome) return;
+  try { await updateDoc(doc(colP(), p.id), { nome: nome }); p.nome = nome; } catch (e) { alert('Não foi possível renomear agora.'); }
+  render();
+}
+async function excluirPasta(p) {
+  if (cacheP.some(q => q.paiId === p.id) || cacheT.some(t => t.pastaId === p.id)) { alert('Esta pasta ainda tem itens dentro. Mova ou exclua o que está nela antes de excluir a pasta.'); return; }
+  if (!confirm('Excluir a pasta "' + p.nome + '"?')) return;
+  try { await deleteDoc(doc(colP(), p.id)); cacheP = cacheP.filter(q => q.id !== p.id); } catch (e) { alert('Não foi possível excluir agora.'); }
+  render();
+}
+async function excluirTabela(t) {
+  if (!confirm('Excluir esta tabela da nuvem? Não dá para desfazer.')) return;
+  try { await deleteDoc(doc(colT(), t.id)); cacheT = cacheT.filter(x => x.id !== t.id); if (cid() === t.id) setCid(null); } catch (e) { alert('Não foi possível excluir agora.'); }
+  render();
+}
+window.novaPastaNuvem = async function () {
+  if (!cacheP) return;
+  const n = prompt(pastaAtual ? 'Nome da nova pasta:' : 'Nome do novo caderno:'); if (n === null) return;
+  const nome = n.trim().slice(0, 60); if (!nome) return;
+  if (trilha(pastaAtual).length >= 8) { alert('Você chegou ao limite de níveis de pastas.'); return; }
+  try {
+    const reg = { nome: nome, paiId: pastaAtual || null, criadoEm: new Date().toISOString() };
+    const r = await addDoc(colP(), reg); cacheP.push({ id: r.id, ...reg });
+  } catch (e) { alert('Não foi possível criar agora.'); }
+  moverItem = null; render();
+};
 
 function abrirNuvem(item) {
   if (!confirm('Abrir esta tabela vai substituir a tabela que está na tela agora. Se quiser guardar a atual, salve antes. Deseja continuar?')) return;
@@ -3143,16 +3230,20 @@ function abrirNuvem(item) {
     else alert('Não foi possível abrir essa tabela.');
   }
 }
-function fecharNuvem() { document.getElementById('cloudModal').style.display = 'none'; }
+function fecharNuvem() { moverItem = null; document.getElementById('cloudModal').style.display = 'none'; }
 window.fecharModalNuvem = fecharNuvem;
 window.abrirModalNuvem = async function () {
   if (!auth.currentUser) { alert('Entre na sua conta primeiro.'); return; }
+  moverItem = null;
   document.getElementById('cloudModal').style.display = 'flex';
+  document.getElementById('cloudCrumb').innerHTML = '';
   document.getElementById('cloudList').innerHTML = '<p class="recent-empty">Carregando...</p>';
-  await renderNuvem();
+  try { await Promise.all([carregarPastas(), carregarTabelas()]); render(); }
+  catch (e) { cacheP = null; cacheT = null; document.getElementById('cloudList').innerHTML = '<p class="recent-empty">Não foi possível carregar agora. Verifique a internet.</p>'; }
 };
 
 onAuthStateChanged(auth, async (user) => {
+  $('authOverlay').classList.remove('carregando');
   if (user) {
     $('authOverlay').hidden = true;
     $('authUserBtn').style.display = 'inline-flex';
@@ -3166,6 +3257,7 @@ onAuthStateChanged(auth, async (user) => {
     window.tabelalaUser = user;
   } else {
     window.tabelalaUser = null;
+    cacheP = null; cacheT = null; pastaAtual = null; moverItem = null;
     $('authUserBtn').style.display = 'none';
     $('authLogoutBtn').style.display = 'none';
     $('authUserNome').textContent = '';
@@ -3176,6 +3268,7 @@ onAuthStateChanged(auth, async (user) => {
 </script>
 </body>
 </html>
+
 
 
 
