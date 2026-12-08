@@ -1472,6 +1472,70 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
 
 .study-mini-btn:disabled{opacity:.35;cursor:default}
 #cadView:has(.cv-body.fc) .menu-trigger{display:none!important}
+
+/* ===== v18: social e flashcards fiéis aos layouts (sem caixas, ocupando a tela) ===== */
+#socView .col-pane{padding:0;gap:0;overflow:hidden}
+#socView #secTrocas,#socView #secAmigos{padding:18px 22px;overflow-y:auto}
+#socView #secPerfil{padding:0}
+#secPerfil .p-band-top{flex:1.25;min-height:0;justify-content:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--ui-line)}
+#socView .avatar-hero{width:clamp(120px,21vh,190px);height:clamp(120px,21vh,190px);font-size:clamp(3rem,9vh,5rem)}
+#socView .p-name-hero{font-size:clamp(1.9rem,4.6vh,2.8rem)}
+#secPerfil .p-band-stats{flex:.72;min-height:0;align-content:center;gap:clamp(12px,2.4vh,22px) 24px;padding:14px 32px;border-bottom:1px solid var(--ui-line)}
+#socView .stat-cell{background:none;border:0;padding:0;border-radius:0}
+#socView .stat-ico{width:clamp(38px,5.2vh,50px);height:clamp(38px,5.2vh,50px);font-size:1.1rem}
+#socView .stat-num{font-size:clamp(1.4rem,3.2vh,2rem)}
+#secPerfil .p-band-heatmap{flex:.78;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:0;border-radius:0;padding:14px 20px;container-type:inline-size}
+.heatmap-frame{width:fit-content;max-width:100%}
+.heatmap-grid{--hm:clamp(9px,min(calc((100cqw - 76px) / 20),3.4vh),26px);grid-template-columns:repeat(20,var(--hm));grid-template-rows:repeat(7,var(--hm));gap:4px;justify-content:center}
+#socView .heatmap-grid .hm-cell{width:var(--hm);height:var(--hm);aspect-ratio:auto}
+#socView .hm-legend .hm-cell{width:10px;height:10px}
+#socView .preview-slot .pv{height:150px}
+#socView .inbox-mini-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+#socView .inbox-grid-item .pv{height:110px}
+.soc-filtro{cursor:pointer;color:var(--acento);font-weight:600}
+.fogo{color:var(--ui-line);display:grid;place-items:center;width:24px}
+.fogo.on{color:#f97316}
+.msg-alert-btn{position:relative;width:30px;height:30px;border-radius:50%;border:0;background:var(--suave);color:var(--acento);cursor:pointer;display:grid;place-items:center;font-size:.8rem}
+.msg-alert-btn:hover{background:var(--acento);color:var(--acento-tx)}
+.msg-alert-btn::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#e05a47}
+.friends-list-scroll::-webkit-scrollbar,.fc-grid>*::-webkit-scrollbar{width:5px}
+.friends-list-scroll::-webkit-scrollbar-thumb,.fc-grid>*::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--acento) 35%,transparent);border-radius:99px}
+
+/* flashcards: 3 colunas planas (baralhos | estatísticas | amigos) */
+.cv-body.fc .cv-main:has(.fc-grid){padding:0;overflow:hidden;display:flex;flex-direction:column}
+#cloudList:has(>.fc-grid){flex:1;min-height:0;display:flex;max-width:none;margin:0}
+.fc-grid{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(260px,.95fr) minmax(340px,1.3fr) minmax(250px,.85fr);gap:0;align-items:stretch}
+.fc-grid>*{min-height:0;min-width:0;overflow-y:auto;padding:20px clamp(16px,1.8vw,28px)}
+.fc-grid>*+*{border-left:1px solid var(--ui-line)}
+.fc-grid .panel{background:none;border:0;box-shadow:none;border-radius:0}
+.fc-grid .col-center .panel{padding:0 0 18px}
+.fc-grid>.panel{padding:20px clamp(16px,1.8vw,28px)}
+.fc-grid .col-center{gap:0}
+.fc-grid .col-center>.panel+.panel{border-top:1px solid var(--ui-line);padding-top:18px}
+.fc-grid .deck-item{border:0;border-bottom:1px solid var(--ui-line);border-radius:0;background:none;box-shadow:none;padding:12px 2px}
+.fc-grid .deck-item:hover{box-shadow:none;background:var(--suave)}
+.fc-grid .stats-kpis{gap:0}
+.fc-grid .stats-kpis div{background:none;border-radius:0;padding:6px 4px}
+.fc-grid .stats-kpis div+div{border-left:1px solid var(--ui-line)}
+.col-friends .friends-list{display:flex;flex-direction:column}
+.fr-item{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--ui-line)}
+.fr-item.eu .f-name{color:var(--acento)}
+.fr-meio{flex:1;min-width:0}
+.fr-fogo{display:flex;align-items:center;gap:5px;font-size:.95rem;color:var(--ui-line)}
+.fr-fogo b{color:var(--ink);font-size:.95rem}
+.fr-fogo.on{color:#f97316}
+.col-friends .add-friend-btn{margin-top:14px;align-self:flex-start}
+@media (max-width:1060px){
+#secPerfil .p-band-top,#secPerfil .p-band-stats,#secPerfil .p-band-heatmap{flex:none}
+#secPerfil .p-band-stats{padding:20px}
+#socView .col-pane{overflow-y:auto}
+#socView #secTrocas,#socView #secAmigos{padding:18px 16px}
+.fc-grid{grid-template-columns:minmax(0,1fr)}
+.fc-grid>*,.fc-grid>.panel{padding-bottom:86px}
+.fc-grid>*+*{border-left:0}
+.mobile-bottom-nav{display:grid;grid-template-columns:repeat(3,1fr)}
+.fc-grid[data-t=decks]>:not(.col-decks),.fc-grid[data-t=stats]>:not(.col-center),.fc-grid[data-t=friends]>:not(.col-friends){display:none}
+}
 </style>
 </head>
 <body>
@@ -2045,11 +2109,11 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
                 <div class="p-sub" id="socSub"></div>
             </div>
             <div class="p-band-stats" id="socStats"></div>
-            <div class="p-band-heatmap">
+            <div class="p-band-heatmap"><div class="heatmap-frame">
                 <div class="hm-top-bar"><span>Constância de estudo</span><span>20 semanas</span></div>
                 <div class="heatmap-grid" id="socHeat"></div>
                 <div class="hm-legend">Menos <span class="hm-cell"></span><span class="hm-cell l1"></span><span class="hm-cell l2"></span><span class="hm-cell l3"></span><span class="hm-cell l4"></span> Mais</div>
-            </div>
+            </div></div>
         </section>
         <section class="col-pane" id="secTrocas">
             <div class="send-area-clean">
@@ -2058,6 +2122,7 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
                 <div class="preview-slot" id="socPrev"><span class="preview-placeholder">Nenhuma tabela selecionada. Escolha acima para visualizar.</span></div>
                 <div class="send-modes">
                     <label class="mode-pill"><input type="radio" name="socModo" value="tabela" checked>Só a tabela</label>
+                    <label class="mode-pill"><input type="radio" name="socModo" value="so">Só os flashcards</label>
                     <label class="mode-pill"><input type="radio" name="socModo" value="cards">Tabela + flashcards</label>
                 </div>
                 <select class="flat-select" id="socDeckSel" aria-label="Baralho dos flashcards" hidden></select>
@@ -2069,7 +2134,7 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
                 </div>
             </div>
             <div class="inbox-area">
-                <div class="sec-title"><span>Caixa de entrada <small id="socNCartas"></small></span><button type="button" class="btn-text" id="socOrdemC"><i class="fas fa-clock"></i> Mais recentes</button></div>
+                <div class="sec-title"><span>Caixa de entrada <small id="socNCartas"></small> <small id="socFiltro" class="soc-filtro" hidden></small></span><button type="button" class="btn-text" id="socOrdemC"><i class="fas fa-clock"></i> Mais recentes</button></div>
                 <div class="inbox-mini-grid" id="socCaixa"></div>
             </div>
         </section>
@@ -4236,9 +4301,10 @@ function renderFC(box, bc) {
   esq.querySelector('.panel-sub').textContent = pend ? pend + ' pendentes' : 'Tudo em dia';
   if (!cacheD.length) vazio(esq, 'Você ainda não tem baralhos. Toque em "Novo baralho" para começar.'); else listaBaralhos(esq, filhosDe(null));
   const dir = document.createElement('div'); dir.className = 'col-center'; painelEstatisticas(dir);
-  grade.append(esq, dir); box.appendChild(grade);
+  const amg = document.createElement('aside'); amg.className = 'panel col-friends'; colunaAmigos(amg);
+  grade.append(esq, dir, amg); box.appendChild(grade);
   const nav = document.createElement('nav'); nav.className = 'mobile-bottom-nav'; nav.setAttribute('aria-label', 'Seções dos flashcards');
-  nav.innerHTML = '<button type="button" class="m-nav-btn active" data-t="decks"><i class="fas fa-clone"></i><span>Baralhos</span></button><button type="button" class="m-nav-btn" data-t="stats"><i class="fas fa-chart-simple"></i><span>Estatísticas</span></button>';
+  nav.innerHTML = '<button type="button" class="m-nav-btn active" data-t="decks"><i class="fas fa-clone"></i><span>Baralhos</span></button><button type="button" class="m-nav-btn" data-t="stats"><i class="fas fa-chart-simple"></i><span>Estatísticas</span></button><button type="button" class="m-nav-btn" data-t="friends"><i class="fas fa-user-group"></i><span>Amigos</span></button>';
   nav.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; grade.dataset.t = b.dataset.t; nav.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); };
   box.appendChild(nav);
 }
@@ -4319,6 +4385,31 @@ function registraEstudo(k, n, e) {
   try { localStorage.setItem(chaveHist(), JSON.stringify(hist)); } catch (x) {}
   const p = pendHist[k] || (pendHist[k] = { n: 0, e: 0 }); p.n += n; p.e += e;
   clearTimeout(tHist); tHist = setTimeout(enviaHist, 20000);
+}
+let fcAmigos = null, fcAmigosT = 0;
+async function colunaAmigos(box) {
+  box.innerHTML = '<div class="panel-header"><h3 class="panel-title">Amigos</h3><span class="panel-sub">Hoje</span></div><div class="friends-list"></div><button type="button" class="btn-clean add-friend-btn"><i class="fas fa-user-plus"></i> Adicionar amigo</button>';
+  box.querySelector('.add-friend-btn').onclick = () => { abrirSocial().then(() => socAba('amigos')); };
+  const lista = box.querySelector('.friends-list');
+  const pinta = () => {
+    const meus = new Set(diasEstudados()), hk = hojeK(), h = hist || {};
+    const eu_ = { nome: meuNome() + ' (você)', s: sequencia(meus, ''), hoje: (h[hk] && h[hk].n) || 0, vc: true };
+    const outros = fcAmigos.map(a => ({ nome: a.nome, s: sequencia(a.dias, ''), hoje: a.hoje, ambos: meus.has(hk) && a.dias.has(hk) })).sort((x, y) => y.s - x.s || x.nome.localeCompare(y.nome, 'pt-BR'));
+    lista.innerHTML = '';
+    [eu_].concat(outros).forEach(f => {
+      const r = document.createElement('div'); r.className = 'fr-item' + (f.vc ? ' eu' : '');
+      r.innerHTML = '<div class="avatar-mini"></div><div class="fr-meio"><div class="f-name"></div><div class="f-sub"></div></div><div class="fr-fogo"><i class="fas fa-fire"></i><b></b></div>';
+      r.querySelector('.avatar-mini').textContent = iniciais(f.nome); r.querySelector('.f-name').textContent = f.nome;
+      r.querySelector('.f-sub').textContent = pl(f.hoje, 'card hoje', 'cards hoje');
+      r.querySelector('.fr-fogo b').textContent = f.s; r.querySelector('.fr-fogo').classList.toggle('on', f.vc ? !!f.hoje : !!f.ambos);
+      lista.appendChild(r);
+    });
+    if (!fcAmigos.length) { const e = document.createElement('div'); e.className = 'empty-state'; e.textContent = 'Adicione amigos para comparar ofensivas.'; lista.appendChild(e); }
+  };
+  if (fcAmigos && Date.now() - fcAmigosT < 60000) { pinta(); return; }
+  lista.innerHTML = '<div class="cv-empty">Carregando...</div>';
+  try { fcAmigos = await listaAmigos(); fcAmigosT = Date.now(); } catch (e) { fcAmigos = []; }
+  if (lista.isConnected) pinta();
 }
 function painelEstatisticas(box) {
   const h = hist || {}, agora = new Date(Date.now() - 4 * 3600000);
@@ -4844,7 +4935,7 @@ async function compartilharTabela(t) {
       const x = s.value === '' ? null : comCartoes[Number(s.value)];
       let cartoes = null;
       if (x) { const it = x.it; cartoes = { oclusoes: it.oclusoes || [], modo: it.modo || 'ocultaUma' }; ['forma', 'corMasc', 'corAlvo'].forEach(k => { if (it[k]) cartoes[k] = it[k]; }); }
-      const r = await addDoc(collection(db, 'partilhas'), { dono: auth.currentUser.uid, nomeDono: $('authUserNome').textContent.slice(0, 40), nome: t.nome, data: t.data, cartoes: cartoes, criadoEm: new Date().toISOString() });
+      const r = await addDoc(collection(db, 'partilhas'), { dono: auth.currentUser.uid, nomeDono: $('authUserNome').textContent.slice(0, 40), nome: t.nome, data: t.data, cartoes: cartoes, soCartoes: modo === 'so', criadoEm: new Date().toISOString() });
       const url = location.origin + location.pathname + '#importar=' + r.id;
       const n = dialogo('Link pronto');
       paragrafo(n, 'O link leva uma cópia da tabela como ela está agora. O seu progresso de estudo não vai junto.');
@@ -4938,8 +5029,9 @@ function guardaConvite() {
 guardaConvite();
 window.addEventListener('hashchange', () => { if (guardaConvite() && auth.currentUser && $('authOverlay').hidden) abrirSocial(); });
 const diasEstudados = () => Object.keys(hist || {}).filter(k => hist[k].n > 0).sort().slice(-400);
+function hojeK() { const t = new Date(Date.now() - 4 * 3600000); return chaveDia(new Date(t.getFullYear(), t.getMonth(), t.getDate(), 12)); }
 async function publicaPerfil() {
-  try { if (!hist) await carregarHist(); await setDoc(doc(db, 'perfis', eu()), { nome: meuNome(), dias: diasEstudados() }); } catch (e) {}
+  try { if (!hist) await carregarHist(); await setDoc(doc(db, 'perfis', eu()), { nome: meuNome(), dias: diasEstudados(), hoje: ((hist || {})[hojeK()] || {}).n || 0, diaHoje: hojeK() }); } catch (e) {}
 }
 let tPerfil = null;
 function agendaPerfil() { clearTimeout(tPerfil); tPerfil = setTimeout(() => { if (auth.currentUser) publicaPerfil(); }, 3000); }
@@ -4955,7 +5047,7 @@ async function listaAmigos() {
   return Promise.all(l.map(async a => {
     const uid = a.uids.find(u => u !== eu());
     let p = {}; try { const s = await getDoc(doc(db, 'perfis', uid)); if (s.exists()) p = s.data(); } catch (e) {}
-    return { id: a.id, uid: uid, nome: p.nome || (a.nomes || {})[uid] || 'Amigo', dias: new Set(p.dias || []), desde: chaveDia(new Date(Date.parse(a.criadoEm) - 4 * 3600000)) };
+    return { id: a.id, uid: uid, nome: p.nome || (a.nomes || {})[uid] || 'Amigo', dias: new Set(p.dias || []), hoje: p.diaHoje === hojeK() ? (p.hoje || 0) : 0, desde: chaveDia(new Date(Date.parse(a.criadoEm) - 4 * 3600000)) };
   }));
 }
 async function lerCartas() { const sn = await getDocs(collection(db, 'correio', eu(), 'cartas')), l = []; sn.forEach(d => l.push({ id: d.id, ...d.data() })); return l; }
@@ -4971,7 +5063,7 @@ async function aceitaConvite(codigo) {
 }
 // ===== Social e Perfil em tela própria (abre pelo ícone do perfil) =====
 const iniciais = n => (String(n || '?').trim()[0] || '?').toUpperCase();
-let soc = { amigos: [], cartas: [] }, socAZ = true, socRecentes = true;
+let soc = { amigos: [], cartas: [] }, socAZ = true, socRecentes = true, socFiltro = null;
 const $q = s => document.querySelector(s);
 function melhorSequencia() {
   let m = 0, c = 0, a = null;
@@ -5026,7 +5118,7 @@ async function cartoesDaTabela(t) {
 const pacoteCartoes = it => { const k = { oclusoes: it.oclusoes || [], modo: it.modo || 'ocultaUma' }; ['forma', 'corMasc', 'corAlvo'].forEach(n => { if (it[n]) k[n] = it[n]; }); return k; };
 async function atualizaPrevia() {
   const t = (cacheT || []).find(x => x.id === $('socTab').value), slot = $('socPrev');
-  const cards = $q('input[name=socModo]:checked').value === 'cards';
+  const cards = $q('input[name=socModo]:checked').value !== 'tabela';
   slot.innerHTML = ''; slot.classList.toggle('filled', !!t);
   if (t) slot.appendChild(previaGrande(t.data)); else slot.innerHTML = '<span class="preview-placeholder">Nenhuma tabela selecionada. Escolha acima para visualizar.</span>';
   const sel = $('socDeckSel'), nota = $('socNota'); sel.hidden = true; nota.hidden = true;
@@ -5040,15 +5132,16 @@ async function atualizaPrevia() {
 }
 function desenhaCaixa() {
   const box = $('socCaixa'); box.innerHTML = '';
-  const cs = soc.cartas.slice().sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm))); if (!socRecentes) cs.reverse();
+  const cs = soc.cartas.filter(c => !socFiltro || c.de === socFiltro).sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm))); if (!socRecentes) cs.reverse();
   $('socNCartas').textContent = cs.length ? '(' + cs.length + ')' : '';
+  const ft = $('socFiltro'), qf = socFiltro && soc.amigos.find(a => a.uid === socFiltro); ft.hidden = !qf; if (qf) { ft.textContent = 'de ' + qf.nome + ' ✕'; ft.onclick = () => { socFiltro = null; desenhaCaixa(); }; }
   if (!cs.length) { box.innerHTML = '<div class="empty-state">Nenhuma tabela esperando por você.</div>'; return; }
   cs.forEach(m => {
     const it = document.createElement('div'); it.className = 'inbox-grid-item';
     let mini; try { mini = previaGrande(limpaDados(m.data)); } catch (e) { mini = document.createElement('div'); mini.className = 'pv'; }
     it.appendChild(mini);
     const meta = document.createElement('div'); meta.className = 'inbox-item-meta'; meta.innerHTML = '<b></b><span></span>';
-    meta.firstChild.textContent = m.nome; meta.lastChild.textContent = 'de ' + m.nomeDe + (m.cartoes ? ' · com cartões' : ''); it.appendChild(meta);
+    meta.firstChild.textContent = m.nome; meta.lastChild.textContent = 'de ' + m.nomeDe + (m.soCartoes ? ' · só cartões' : m.cartoes ? ' · com cartões' : ''); it.appendChild(meta);
     it.appendChild(botao('btn-clean primary', 'envelope-open', 'Abrir', () => { try { sessionStorage.setItem(KIMP, 'c:' + m.id); } catch (e) {} fecharSocial(); verImportacao(); }));
     box.appendChild(it);
   });
@@ -5065,7 +5158,9 @@ function desenhaAmigos() {
     r.innerHTML = '<div class="f-left"><div class="avatar-mini"></div><div style="min-width:0"><div class="f-name"></div><div class="f-sub"></div></div></div><div class="f-acoes"></div>';
     r.querySelector('.avatar-mini').textContent = iniciais(a.nome); r.querySelector('.f-name').textContent = a.nome;
     r.querySelector('.f-sub').innerHTML = '<b>' + j + '</b> ' + (j === 1 ? 'dia junto' : 'dias juntos') + ' · ofensiva: ' + s;
-    const ac = r.querySelector('.f-acoes');
+    const ac = r.querySelector('.f-acoes'), hk = hojeK(), ambos = meus.has(hk) && a.dias.has(hk);
+    const fo = document.createElement('span'); fo.className = 'fogo' + (ambos ? ' on' : ''); fo.title = ambos ? 'Vocês dois estudaram hoje' : 'Ofensiva apagada: falta estudarem hoje'; fo.innerHTML = icone('fire'); ac.appendChild(fo);
+    if (soc.cartas.some(c => c.de === a.uid)) { const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'msg-alert-btn'; mb.title = a.nome + ' enviou uma tabela para você'; mb.innerHTML = icone('envelope'); mb.onclick = () => { socFiltro = a.uid; desenhaCaixa(); socAba('trocas'); }; ac.appendChild(mb); }
     const env = document.createElement('button'); env.type = 'button'; env.className = 'icon-mini'; env.title = 'Enviar tabela para ' + a.nome; env.setAttribute('aria-label', env.title); env.innerHTML = icone('paper-plane');
     env.onclick = () => { $('socDest').value = a.uid; avDest(); socAba('trocas'); };
     const rem = document.createElement('button'); rem.type = 'button'; rem.className = 'icon-mini'; rem.title = 'Remover ' + a.nome; rem.setAttribute('aria-label', rem.title); rem.innerHTML = icone('user-minus');
@@ -5106,8 +5201,8 @@ $('socEnviar').onclick = async () => {
   const t = (cacheT || []).find(x => x.id === $('socTab').value), uid = $('socDest').value;
   if (!t) { alert('Escolha a tabela que quer enviar.'); return; }
   if (!uid) { alert('Adicione um amigo primeiro para poder enviar.'); return; }
-  let cartoes = null;
-  if ($q('input[name=socModo]:checked').value === 'cards') {
+  let cartoes = null; const modo = $q('input[name=socModo]:checked').value;
+  if (modo !== 'tabela') {
     try { const x = (await cartoesDaTabela(t))[Number($('socDeckSel').value) || 0]; if (!x) { alert('Esta tabela ainda não está em nenhum baralho.'); return; } cartoes = pacoteCartoes(x.it); }
     catch (e) { alert('Não foi possível ler seus flashcards agora.'); return; }
   }
