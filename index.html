@@ -933,6 +933,14 @@ html.modal-open,body.modal-open{overflow:hidden}
 #authUserBtn{display:none;align-items:center;gap:6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #authLogoutBtn{display:none}
 
+.cv-busca{display:flex;gap:8px;flex-wrap:wrap;max-width:940px;margin:0 auto 14px}
+.cv-busca input,.cv-busca select{padding:10px 12px;border:1px solid var(--ui-line);border-radius:10px;background:var(--cart,#fff);color:var(--ink);font:inherit;-webkit-user-select:text;user-select:text}
+.cv-busca input{flex:1 1 220px;min-width:0}
+.ad-linha select,.ad-linha input[type=date],.ad-linha input[type=search]{padding:8px;border:1px solid #d9d4cc;border-radius:6px;font:inherit;background:#fff}
+.ad-nota{flex:1 1 220px;min-width:0;padding:7px 9px;border:1px solid #d9d4cc;border-radius:6px;font:inherit;font-size:.85rem;background:#fff}
+.ad-nota.salvo{border-color:#1f8a4c;background:#eefaf2}
+.ad-cod .ad-bt{display:flex;gap:6px}
+
 #authCodigoWrap{display:none}
 .auth-card .auth-sair{display:none}
 #authOverlay.ativar .auth-tabs,#authOverlay.ativar #authNomeWrap,#authOverlay.ativar #authEmailWrap,#authOverlay.ativar #authSenhaWrap,#authOverlay.ativar #authEsqueci{display:none}
@@ -1280,7 +1288,14 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
       <label>Anotação <input id="adNota" type="text" maxlength="60" placeholder="ex.: lote de dezembro"></label>
       <button class="pri" id="adGerar">Gerar</button></div>
       <p class="ad-aviso">Cada código vale para uma única conta. Mande um código a cada pessoa que comprar.</p></div>
-    <div class="ad-box"><h3>Seus códigos</h3><div class="ad-linha"><button id="adCopiarLivres">Copiar todos os livres</button></div><div id="adLista"></div></div>
+    <div class="ad-box"><h3>Seus códigos</h3>
+      <div class="ad-linha"><input id="adBusca" type="search" placeholder="Buscar e-mail, @ ou anotação" style="flex:1 1 220px">
+        <select id="adStatus"><option value="todos">Todos</option><option value="livres">Só livres</option><option value="usados">Só usados</option></select>
+        <select id="adOrdem"><option value="recentes">Mais recentes</option><option value="email">E-mail (A–Z)</option><option value="uso">Data de uso</option></select></div>
+      <div class="ad-linha" style="margin-top:8px"><span>Usados entre</span><input type="date" id="adDe"><span>e</span><input type="date" id="adAte"><button id="adLimpar">Limpar filtros</button></div>
+      <div class="ad-linha" style="margin-top:8px"><button id="adCopiarLivres">Copiar os livres</button><button id="adCsv">Baixar planilha (CSV)</button><span id="adContagem" class="ad-aviso"></span></div>
+      <div id="adLista"></div>
+    </div>
   </div>
 </div>
 <header class="site-header">
@@ -1785,6 +1800,7 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
         <aside id="cvTree"></aside>
         <section class="cv-main">
             <div class="cv-nav"><button class="cv-up" id="cvUp" onclick="subirNivel()"><i class="fas fa-arrow-left"></i> Voltar</button><div id="cloudCrumb"></div></div>
+            <div class="cv-busca" id="cvBusca"><input id="cvBuscaTxt" type="search" placeholder="Buscar nas suas tabelas…" autocomplete="off"><select id="cvBuscaEm" aria-label="Onde buscar"><option value="tudo">Em tudo</option><option value="titulo">Só no título</option><option value="corpo">Só no conteúdo</option></select></div>
             <div id="cloudList"></div>
         </section>
     </div>
@@ -3481,7 +3497,7 @@ window.salvarNuvem = async function (nova) {
     if (id) {
       try {
         await updateDoc(doc(colT(), id), { nome: nomeAtual(), data: data, atualizadoEm: agora });
-        if (cacheT) { const t = cacheT.find(x => x.id === id); if (t) { t.nome = nomeAtual(); t.data = data; t.atualizadoEm = agora; delete t._mini; delete t._keys; } }
+        if (cacheT) { const t = cacheT.find(x => x.id === id); if (t) { t.nome = nomeAtual(); t.data = data; t.atualizadoEm = agora; delete t._mini; delete t._keys; delete t._txt; } }
         feito = true; alert('Tabela atualizada na nuvem!');
       } catch (e) { if (e.code !== 'not-found') throw e; }
     }
@@ -3696,7 +3712,7 @@ function renderArvore() {
     seta.innerHTML = icone(pastasFechadas.has(id) ? 'chevron-right' : 'chevron-down'); seta.setAttribute('aria-label', 'Abrir ou recolher');
     seta.onclick = ev => { ev.stopPropagation(); if (pastasFechadas.has(id)) pastasFechadas.delete(id); else pastasFechadas.add(id); renderArvore(); };
     d.appendChild(seta); d.insertAdjacentHTML('beforeend', icone(ico) + '<span></span>'); d.lastChild.textContent = nome;
-    d.onclick = () => { pastaAtual = id; moverItem = null; pastasFechadas.delete(id); render(); };
+    d.onclick = () => { limpaBusca(); pastaAtual = id; moverItem = null; pastasFechadas.delete(id); render(); };
     t.appendChild(d);
   };
   const folha = (tb, nivel) => {
@@ -3743,11 +3759,50 @@ function vazio(box, texto) { const p = document.createElement('div'); p.classNam
 const pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 function rotulo(box, t) { const d = document.createElement('div'); d.className = 'cv-rot'; d.textContent = t; box.appendChild(d); }
 
+// ===== Busca nas tabelas =====
+let buscaTxt = '', buscaEm = 'tudo', tBusca = null;
+function limpaBusca() { buscaTxt = ''; $('cvBuscaTxt').value = ''; }
+function textoDe(t) {
+  if (t._txt) return t._txt;
+  let raw = '';
+  try { const { head, body } = lerTabela(t.data); raw = head.concat(body).map(tr => [...tr.cells].map(c => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' · ')).join('  |  '); } catch (e) {}
+  return (t._txt = { raw: raw, n: normBusca(raw) });
+}
+function resultadosBusca(box, bc) {
+  const pal = normBusca(buscaTxt).trim().split(/\s+/).filter(Boolean);
+  bc.textContent = 'Resultados da busca';
+  const casa = txt => pal.every(w => txt.includes(w));
+  const caminho = id => trilha(id).map(p => p.nome).join(' › ') || 'Início';
+  const pastas = buscaEm === 'corpo' ? [] : cacheP.filter(p => casa(normBusca(p.nome))).sort(ordena);
+  const tabs = cacheT.filter(t => { const n = normBusca(t.nome), c = textoDe(t).n; return buscaEm === 'titulo' ? casa(n) : buscaEm === 'corpo' ? casa(c) : casa(n + ' ' + c); })
+    .sort((a, b) => String(b.atualizadoEm).localeCompare(String(a.atualizadoEm)));
+  if (!pastas.length && !tabs.length) { vazio(box, 'Nada encontrado. Tente outra palavra ou mude o filtro ao lado da busca.'); return; }
+  rotulo(box, pl(pastas.length + tabs.length, 'resultado', 'resultados'));
+  if (pastas.length) {
+    const estante = document.createElement('div'); estante.className = 'cv-estante'; box.appendChild(estante);
+    pastas.forEach(p => estante.appendChild(item(p.paiId ? 'folder' : 'book', p.nome, 'Em ' + caminho(p.paiId), () => { limpaBusca(); pastaAtual = p.id; render(); }, [])));
+  }
+  if (tabs.length) {
+    if (pastas.length) rotulo(box, 'Tabelas');
+    const grade = document.createElement('div'); grade.className = 'cv-grid';
+    tabs.forEach(t => {
+      let sub = caminho(t.pastaId || null);
+      if (buscaEm !== 'titulo') { const tx = textoDe(t); const i = tx.raw.length === tx.n.length ? tx.n.indexOf(pal[0]) : -1; if (i >= 0 && !normBusca(t.nome).includes(pal[0])) sub += ' · …' + tx.raw.slice(Math.max(0, i - 25), i + pal[0].length + 45).trim() + '…'; }
+      grade.appendChild(cartaoTab(t.nome, sub, t.data, t, () => escolhaPara ? escolherTabela(t) : abrirNuvem(t),
+        escolhaPara ? [] : [['Mover', () => { limpaBusca(); moverItem = t; render(); }], ['Excluir', () => excluirTabela(t), true]], true));
+    });
+    box.appendChild(grade);
+  }
+}
+$('cvBuscaTxt').addEventListener('input', () => { clearTimeout(tBusca); tBusca = setTimeout(() => { buscaTxt = $('cvBuscaTxt').value; render(); }, 180); });
+$('cvBuscaEm').addEventListener('change', () => { buscaEm = $('cvBuscaEm').value; render(); });
+
 function render() {
   const box = document.getElementById('cloudList'), bc = document.getElementById('cloudCrumb');
   box.innerHTML = ''; bc.innerHTML = '';
   box.className = abaAtual === 'f' && (est || mont) ? 'largo' : '';
   document.getElementById('cvUp').style.display = 'none';
+  document.getElementById('cvBusca').style.display = (abaAtual === 'f' || moverItem) ? 'none' : 'flex';
   if (abaAtual === 'f') { renderFC(box, bc); return; }
   if (!cacheP || !cacheT) return;
   if (pastaAtual && !cacheP.some(p => p.id === pastaAtual)) pastaAtual = null;
@@ -3760,6 +3815,7 @@ function render() {
     ban.innerHTML = '<span></span>'; ban.firstChild.textContent = 'Escolha a tabela que vai entrar no baralho "' + (dk ? dk.nome : '') + '". Navegue pelos cadernos e toque na tabela.';
     const c = document.createElement('button'); c.className = 'cv-btn'; c.textContent = 'Cancelar'; c.onclick = () => window.cancelarEscolha(); ban.appendChild(c); box.appendChild(ban);
   }
+  if (buscaTxt.trim()) { resultadosBusca(box, bc); return; }
   document.getElementById('cvUp').style.display = pastaAtual ? '' : 'none';
   [{ id: null, nome: 'Início' }].concat(trilha(pastaAtual)).forEach((p, i) => {
     if (i) bc.insertAdjacentHTML('beforeend', icone('chevron-right'));
@@ -4424,7 +4480,7 @@ async function aoEntrar(user) {
   } else {
     ativando = false; window.tabelalaAdmin = false; $('authOverlay').classList.remove('ativar'); $('authAdminBtn').style.display = 'none';
     $('authGo').textContent = modoCriar ? 'Criar conta' : 'Entrar'; $('authCodigoWrap').style.display = modoCriar ? 'block' : 'none';
-    window.tabelalaUser = null;
+    window.tabelalaUser = null; buscaTxt = ''; $('cvBuscaTxt').value = '';
     cacheP = null; cacheT = null; pastaAtual = null; moverItem = null; cacheD = null; cacheI = {}; deckAtual = null; escolhaPara = null; mont = null; est = null; hist = null; moverDeck = null; fechados.clear();
     document.getElementById('cadView').hidden = true; document.getElementById('adminView').hidden = true; document.body.style.overflow = '';
     $('authUserBtn').style.display = 'none';
@@ -4441,23 +4497,61 @@ let listaCod = [];
 const fmtCodigo = c => c.replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3');
 function novoCodigo() { const b = new Uint32Array(12); crypto.getRandomValues(b); return Array.from(b, x => ALFABETO[x % ALFABETO.length]).join(''); }
 async function copiar(txt) { try { await navigator.clipboard.writeText(txt); return true; } catch (e) { prompt('Copie o texto abaixo:', txt); return false; } }
+const normBusca = x => [...String(x || '')].map(ch => ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()).join('');
+const diaLocal = iso => { const d = new Date(iso); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function codigosFiltrados() {
+  const pal = normBusca($('adBusca').value).trim().split(/\s+/).filter(Boolean), st = $('adStatus').value, de = $('adDe').value, ate = $('adAte').value, ord = $('adOrdem').value;
+  const l = listaCod.filter(c => {
+    if (st === 'livres' && c.usado) return false;
+    if (st === 'usados' && !c.usado) return false;
+    if (de || ate) { if (!c.usado) return false; const dia = diaLocal(c.usadoEm); if (de && dia < de) return false; if (ate && dia > ate) return false; }
+    if (pal.length) { const alvo = normBusca([c.id, c.email, c.nota].join(' ')); if (!pal.every(w => alvo.includes(w))) return false; }
+    return true;
+  });
+  const cmp = (a, b) => String(a).localeCompare(String(b), 'pt-BR');
+  if (ord === 'email') l.sort((a, b) => a.usado === b.usado ? cmp(a.email || '', b.email || '') : (a.usado ? -1 : 1));
+  else if (ord === 'uso') l.sort((a, b) => a.usado === b.usado ? String(b.usadoEm || '').localeCompare(String(a.usadoEm || '')) : (a.usado ? -1 : 1));
+  else l.sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)));
+  return l;
+}
+function renderCodigos() {
+  const box = $('adLista'); box.innerHTML = '';
+  const l = codigosFiltrados();
+  $('adContagem').textContent = l.length === listaCod.length ? listaCod.length + ' códigos' : l.length + ' de ' + listaCod.length + ' códigos';
+  if (!l.length) { box.innerHTML = '<p class="ad-aviso">' + (listaCod.length ? 'Nenhum código com esses filtros.' : 'Nenhum código gerado ainda.') + '</p>'; return; }
+  l.forEach(c => {
+    const li = document.createElement('div'); li.className = 'ad-cod';
+    const cd = document.createElement('code'); cd.textContent = fmtCodigo(c.id);
+    const st = document.createElement('div'); st.className = 'ad-st' + (c.usado ? '' : ' livre');
+    st.textContent = c.usado ? 'Usado por ' + (c.email || 'conta sem e-mail') + ' em ' + new Date(c.usadoEm).toLocaleDateString('pt-BR') : 'Livre';
+    const nt = document.createElement('input'); nt.className = 'ad-nota'; nt.maxLength = 80; nt.value = c.nota || ''; nt.placeholder = 'Anotação (ex.: @usuario no Twitter)'; nt.setAttribute('aria-label', 'Anotação do código');
+    nt.onchange = async () => {
+      const v = nt.value.trim();
+      try { await updateDoc(doc(db, 'codigos', c.id), { nota: v }); c.nota = v; nt.classList.add('salvo'); setTimeout(() => nt.classList.remove('salvo'), 1200); }
+      catch (e) { alert('Não foi possível salvar a anotação agora.'); }
+    };
+    li.append(cd, st, nt);
+    const bt = document.createElement('div'); bt.className = 'ad-bt';
+    if (!c.usado) { const b = document.createElement('button'); b.textContent = 'Copiar'; b.onclick = async () => { if (await copiar(fmtCodigo(c.id))) { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); } }; bt.appendChild(b); }
+    else if (c.uid) { const b = document.createElement('button'); b.textContent = 'Revogar acesso'; b.onclick = async () => { if (!confirm('Revogar o acesso de ' + (c.email || 'esta conta') + '? A pessoa não vai conseguir mais usar o site, e o código não pode ser reaproveitado.')) return; try { await deleteDoc(doc(db, 'acessos', c.uid)); alert('Acesso revogado.'); } catch (e) { alert('Não foi possível revogar agora.'); } }; bt.appendChild(b); }
+    li.appendChild(bt); box.appendChild(li);
+  });
+}
 async function carregarCodigos() {
   const sn = await getDocs(collection(db, 'codigos')); listaCod = [];
   sn.forEach(x => listaCod.push(Object.assign({ id: x.id }, x.data())));
-  listaCod.sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)));
-  const box = $('adLista'); box.innerHTML = '';
-  if (!listaCod.length) { box.innerHTML = '<p class="ad-aviso">Nenhum código gerado ainda.</p>'; return; }
-  listaCod.forEach(c => {
-    const l = document.createElement('div'); l.className = 'ad-cod';
-    const cd = document.createElement('code'); cd.textContent = fmtCodigo(c.id);
-    const st = document.createElement('div'); st.className = 'ad-st' + (c.usado ? '' : ' livre');
-    st.textContent = c.usado ? 'Usado por ' + (c.email || 'conta sem e-mail') + ' em ' + new Date(c.usadoEm).toLocaleDateString('pt-BR') : 'Livre' + (c.nota ? ' · ' + c.nota : '');
-    l.append(cd, st);
-    if (!c.usado) { const b = document.createElement('button'); b.textContent = 'Copiar'; b.onclick = async () => { if (await copiar(fmtCodigo(c.id))) { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); } }; l.appendChild(b); }
-    else if (c.uid) { const b = document.createElement('button'); b.textContent = 'Revogar acesso'; b.onclick = async () => { if (!confirm('Revogar o acesso de ' + (c.email || 'esta conta') + '? A pessoa não vai conseguir mais usar o site, e o código não pode ser reaproveitado.')) return; try { await deleteDoc(doc(db, 'acessos', c.uid)); alert('Acesso revogado.'); } catch (e) { alert('Não foi possível revogar agora.'); } }; l.appendChild(b); }
-    box.appendChild(l);
-  });
+  renderCodigos();
 }
+['adBusca', 'adStatus', 'adOrdem', 'adDe', 'adAte'].forEach(id => $(id).addEventListener(id === 'adBusca' ? 'input' : 'change', renderCodigos));
+$('adLimpar').onclick = () => { $('adBusca').value = ''; $('adStatus').value = 'todos'; $('adOrdem').value = 'recentes'; $('adDe').value = ''; $('adAte').value = ''; renderCodigos(); };
+$('adCsv').onclick = () => {
+  const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const linhas = [['Código', 'Anotação', 'E-mail', 'Usado em', 'Situação'].map(esc).join(';')].concat(codigosFiltrados().map(c =>
+    [fmtCodigo(c.id), c.nota || '', c.email || '', c.usado ? new Date(c.usadoEm).toLocaleString('pt-BR') : '', c.usado ? 'Usado' : 'Livre'].map(esc).join(';')));
+  const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'codigos-tabelala.csv'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
 window.abrirAdmin = async function () {
   if (!window.tabelalaAdmin) return;
   $('adminView').hidden = false; document.body.style.overflow = 'hidden';
@@ -4477,7 +4571,7 @@ $('adGerar').onclick = async () => {
   } catch (e) { alert('Não foi possível gerar os códigos agora. Confira se as regras de segurança foram atualizadas no Firebase.'); }
   $('adGerar').disabled = false;
 };
-$('adCopiarLivres').onclick = async () => { const l = listaCod.filter(c => !c.usado).map(c => fmtCodigo(c.id)); if (!l.length) { alert('Não há códigos livres.'); return; } await copiar(l.join('\n')); };
+$('adCopiarLivres').onclick = async () => { const l = codigosFiltrados().filter(c => !c.usado).map(c => fmtCodigo(c.id)); if (!l.length) { alert('Não há códigos livres.'); return; } await copiar(l.join('\n')); };
 </script>
 </body>
 </html>
