@@ -1257,6 +1257,20 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
 .pv{height:250px}
 }
 
+.lk-caixa h4{margin:18px 0 8px;font:600 1.15rem var(--ui-serif)}
+.soc-linha{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--ui-line)}
+.soc-linha div{min-width:0;overflow-wrap:anywhere}
+.soc-linha small{display:block;color:var(--ui-muted)}
+/* ===== Compartilhar por link ===== */
+.lk-fundo{position:absolute;inset:0;z-index:20;background:rgba(10,8,14,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.lk-caixa{background:var(--cart);color:var(--ink);border:1px solid var(--ui-line);border-radius:18px;padding:22px;width:min(520px,100%);max-height:100%;overflow:auto;box-sizing:border-box}
+.lk-caixa h3{font:600 1.5rem var(--ui-serif);margin:0 0 8px;overflow-wrap:anywhere}
+.lk-caixa p{font-size:.88rem;color:var(--ui-muted);margin:0 0 12px}
+.lk-caixa label{display:block;font-size:.8rem;font-weight:600;margin-top:12px}
+.lk-caixa select,.lk-caixa input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px;border:1px solid var(--ui-line);border-radius:10px;background:var(--cart);color:var(--ink);font:inherit}
+.lk-caixa .pv{height:220px;border:1px solid var(--ui-line);border-radius:12px}
+.lk-botoes{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
+
 </style>
 </head>
 <body>
@@ -1787,6 +1801,7 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
         <span class="ac" id="acF" hidden>
             <button class="cv-pri" onclick="novoBaralho()"><i class="fas fa-plus"></i><span>Novo baralho</span></button>
         </span>
+        <button id="socBotao" type="button"><i class="fas fa-user-group"></i><span>Amigos</span></button>
         <button id="apBotao" type="button"><i class="fas fa-palette"></i><span>Aparência</span></button>
     </div>
     <div class="ap-painel" id="apPainel" hidden>
@@ -3348,7 +3363,7 @@ window.addEventListener('load', () => setTimeout(() => { setHeaderMode($('header
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, increment, collection, addDoc, getDocs, updateDoc, deleteDoc, deleteField, query, orderBy, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, increment, collection, addDoc, getDocs, updateDoc, deleteDoc, deleteField, query, orderBy, where, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAhz6_2XDml-jtJwFlLZDYgAGOQQFk1JXQ",
@@ -3789,7 +3804,7 @@ function resultadosBusca(box, bc) {
       let sub = caminho(t.pastaId || null);
       if (buscaEm !== 'titulo') { const tx = textoDe(t); const i = tx.raw.length === tx.n.length ? tx.n.indexOf(pal[0]) : -1; if (i >= 0 && !normBusca(t.nome).includes(pal[0])) sub += ' · …' + tx.raw.slice(Math.max(0, i - 25), i + pal[0].length + 45).trim() + '…'; }
       grade.appendChild(cartaoTab(t.nome, sub, t.data, t, () => escolhaPara ? escolherTabela(t) : abrirNuvem(t),
-        escolhaPara ? [] : [['Mover', () => { limpaBusca(); moverItem = t; render(); }], ['Excluir', () => excluirTabela(t), true]], true));
+        escolhaPara ? [] : [['Compartilhar link', () => compartilharTabela(t)], ['Mover', () => { limpaBusca(); moverItem = t; render(); }], ['Excluir', () => excluirTabela(t), true]], true));
     });
     box.appendChild(grade);
   }
@@ -3838,7 +3853,7 @@ function render() {
     tabs.forEach(t => {
       const sub = 'Atualizada em ' + new Date(t.atualizadoEm).toLocaleDateString('pt-BR');
       grade.appendChild(cartaoTab(t.nome, sub, t.data, t, () => escolhaPara ? escolherTabela(t) : abrirNuvem(t),
-        escolhaPara ? [] : [['Mover', () => { moverItem = t; render(); }], ['Excluir', () => excluirTabela(t), true]], true));
+        escolhaPara ? [] : [['Compartilhar link', () => compartilharTabela(t)], ['Mover', () => { moverItem = t; render(); }], ['Excluir', () => excluirTabela(t), true]], true));
     });
     box.appendChild(grade);
   }
@@ -3913,6 +3928,7 @@ function enviaHist() {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') enviaHist(); });
 window.addEventListener('pagehide', enviaHist);
 function registraEstudo(k, n, e) {
+  agendaPerfil();
   if (!hist) hist = {};
   const h = hist[k] || { n: 0, e: 0 };
   hist[k] = { n: Math.max(0, (h.n || 0) + n), e: Math.max(0, (h.e || 0) + e) };
@@ -3967,7 +3983,7 @@ function painelEstatisticas(box) {
   let melhor = 0, corrida = 0, anterior = null;
   Object.keys(h).filter(k => qtd(k)).sort().forEach(k => { const t = Date.parse(k + 'T12:00:00Z'); corrida = anterior !== null && t - anterior === 86400000 ? corrida + 1 : 1; anterior = t; melhor = Math.max(melhor, corrida); });
   const sq = document.createElement('div'); sq.className = 'hm-seq';
-  sq.innerHTML = '<span><i class="fas fa-fire"></i><b>' + seq + '</b> ' + (seq === 1 ? 'dia seguido' : 'dias seguidos') + '</span><span><i class="fas fa-trophy"></i>Maior sequência: <b>' + melhor + '</b> ' + (melhor === 1 ? 'dia' : 'dias') + '</span>';
+  sq.innerHTML = '<span><i class="fas fa-fire"></i><b>' + seq + '</b> ' + (seq === 1 ? 'dia seguido' : 'dias seguidos') + '</span><span><i class="fas fa-trophy"></i>Maior sequência: <b>' + melhor + '</b> ' + (melhor === 1 ? 'dia' : 'dias') + '</span><span><i class="fas fa-chart-simple"></i>Média: <b>' + (dias ? Math.round(total / dias) : 0) + '</b> respostas por dia estudado</span>';
   mapa.appendChild(sq);
   rolo.append(meses, grade); mapa.appendChild(rolo);
   const rod = document.createElement('div'); rod.className = 'hm-rod';
@@ -4446,6 +4462,254 @@ window.abrirModalNuvem = async function () {
   catch (e) { cacheP = null; cacheT = null; document.getElementById('cloudList').innerHTML = '<div class="cv-empty">Não foi possível carregar agora. Verifique a internet.</div>'; }
 };
 
+// ===== Compartilhar e importar tabelas por link =====
+const KIMP = 'tabeLaLaImportar';
+function guardaLink() {
+  const m = location.hash.match(/^#importar=([A-Za-z0-9]{8,40})$/); if (!m) return false;
+  try { sessionStorage.setItem(KIMP, m[1]); history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  return true;
+}
+guardaLink();
+window.addEventListener('hashchange', () => { if (guardaLink() && auth.currentUser && $('authOverlay').hidden) verImportacao(); });
+
+function fecharDialogo() { const d = $('lkFundo'); if (d) d.remove(); }
+function dialogo(titulo) {
+  fecharDialogo();
+  const f = document.createElement('div'); f.id = 'lkFundo'; f.className = 'lk-fundo';
+  const c = document.createElement('div'); c.className = 'lk-caixa'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true');
+  const h = document.createElement('h3'); h.textContent = titulo; c.appendChild(h);
+  f.appendChild(c); $('cadView').appendChild(f); return c;
+}
+function paragrafo(c, texto) { const p = document.createElement('p'); p.textContent = texto; c.appendChild(p); return p; }
+function seletor(c, rotuloTxt, opcoes) {
+  const l = document.createElement('label'); l.textContent = rotuloTxt;
+  const s = document.createElement('select');
+  opcoes.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; s.appendChild(o); });
+  l.appendChild(s); c.appendChild(l); return s;
+}
+function botoes(c, lista) { const b = document.createElement('div'); b.className = 'lk-botoes'; lista.forEach(x => b.appendChild(x)); c.appendChild(b); }
+function nomeBaralho(d) { const out = []; for (let x = d, g = 0; x && g++ < 30; x = cacheD.find(y => y.id === paiDe(x))) out.unshift(x.nome); return out.join(' / '); }
+
+async function compartilharTabela(t) {
+  const c = dialogo('Compartilhar "' + t.nome + '"');
+  const aviso = paragrafo(c, 'Carregando...');
+  let comCartoes = [];
+  try {
+    if (!cacheD) await carregarBaralhos();
+    await Promise.all(cacheD.filter(d => !cacheI[d.id]).map(d => carregarItens(d.id)));
+    cacheD.forEach(d => (cacheI[d.id] || []).forEach(it => { if (it.tabelaId === t.id) comCartoes.push({ d: d, it: it }); }));
+  } catch (e) { cacheD = null; cacheI = {}; aviso.textContent = 'Não foi possível carregar seus cartões. Você ainda pode enviar só a tabela.'; comCartoes = []; }
+  if (!c.isConnected) return;
+  if (aviso.textContent === 'Carregando...') aviso.textContent = 'Quem receber o link precisa ter acesso ao site e pode aceitar ou recusar.';
+  const opcoes = [['', 'Só a tabela']].concat(comCartoes.map((x, i) => [String(i), 'Tabela com os cartões de: ' + nomeBaralho(x.d) + ' (' + pl((x.it.oclusoes || []).length, 'cartão', 'cartões') + ')']));
+  const s = seletor(c, 'O que enviar', opcoes);
+  const gerar = botao('cv-btn pri', 'link', 'Gerar link', async () => {
+    gerar.disabled = true;
+    try {
+      const x = s.value === '' ? null : comCartoes[Number(s.value)];
+      let cartoes = null;
+      if (x) { const it = x.it; cartoes = { oclusoes: it.oclusoes || [], modo: it.modo || 'ocultaUma' }; ['forma', 'corMasc', 'corAlvo'].forEach(k => { if (it[k]) cartoes[k] = it[k]; }); }
+      const r = await addDoc(collection(db, 'partilhas'), { dono: auth.currentUser.uid, nomeDono: $('authUserNome').textContent.slice(0, 40), nome: t.nome, data: t.data, cartoes: cartoes, criadoEm: new Date().toISOString() });
+      const url = location.origin + location.pathname + '#importar=' + r.id;
+      const n = dialogo('Link pronto');
+      paragrafo(n, 'O link leva uma cópia da tabela como ela está agora. O seu progresso de estudo não vai junto.');
+      const inp = document.createElement('input'); inp.type = 'text'; inp.readOnly = true; inp.value = url; inp.onfocus = () => inp.select(); n.appendChild(inp);
+      botoes(n, [botao('cv-btn', '', 'Fechar', fecharDialogo), botao('cv-btn pri', 'copy', 'Copiar link', async () => { if (await copiar(url) && window.toast) window.toast('Link copiado'); })]);
+    } catch (e) { gerar.disabled = false; alert(e && e.code === 'permission-denied' ? 'O compartilhamento ainda não foi liberado no banco de dados.' : 'Não foi possível gerar o link agora.'); }
+  });
+  botoes(c, [botao('cv-btn', '', 'Cancelar', fecharDialogo), gerar]);
+  opcaoAmigo(c, t, () => {
+    const x = s.value === '' ? null : comCartoes[Number(s.value)]; if (!x) return null;
+    const k = { oclusoes: x.it.oclusoes || [], modo: x.it.modo || 'ocultaUma' }; ['forma', 'corMasc', 'corAlvo'].forEach(n => { if (x.it[n]) k[n] = x.it[n]; }); return k;
+  });
+}
+
+// A tabela recebida vem de outra pessoa: tira tudo o que poderia executar código.
+function limpaHtml(html) {
+  const tp = document.createElement('template'); tp.innerHTML = String(html || '');
+  tp.content.querySelectorAll('script,style,iframe,frame,object,embed,link,meta,base,form,svg,math,template,video,audio,noscript').forEach(e => e.remove());
+  tp.content.querySelectorAll('*').forEach(e => [...e.attributes].forEach(a => {
+    const n = a.name.toLowerCase();
+    if (n.startsWith('on') || ['href', 'xlink:href', 'action', 'formaction', 'srcdoc', 'srcset', 'background', 'poster', 'id'].includes(n)
+      || (n === 'src' && !/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(a.value))
+      || (n === 'style' && /url\s*\(|expression|javascript|\\/i.test(a.value))) e.removeAttribute(a.name);
+  }));
+  return tp.innerHTML;
+}
+function limpaDados(txt) {
+  const d = JSON.parse(txt), st = {};
+  Object.entries(d.settings || {}).forEach(([k, v]) => { if (typeof v === 'boolean' || typeof v === 'number' || (typeof v === 'string' && !/[<>;{}]|url\s*\(/i.test(v))) st[k] = v; });
+  return JSON.stringify({ title: limpaHtml(d.title), footer: limpaHtml(d.footer), tableHead: limpaHtml(d.tableHead), tableBody: limpaHtml(d.tableBody), settings: st });
+}
+function limpaCartoes(k, data) {
+  if (!k || !Array.isArray(k.oclusoes)) return null;
+  const oc = k.oclusoes.filter(x => typeof x === 'string' && /^h?\d+_\d+$/.test(x)).slice(0, 1000); if (!oc.length) return null;
+  const info = montaTabela(data), reg = { oclusoes: oc, modo: k.modo === 'ocultaTodas' ? 'ocultaTodas' : 'ocultaUma', forma: { h: info.nHead, l: info.nLinhas, c: info.nCols } };
+  if (hexOk(k.corMasc)) reg.corMasc = k.corMasc;
+  if (hexOk(k.corAlvo)) reg.corAlvo = k.corAlvo;
+  return reg;
+}
+let importando = false;
+async function verImportacao() {
+  let id = null; try { id = sessionStorage.getItem(KIMP); } catch (e) {}
+  if (!id || importando) return;
+  importando = true;
+  const ref = id.startsWith('c:') ? doc(db, 'correio', auth.currentUser.uid, 'cartas', id.slice(2)) : doc(db, 'partilhas', id);
+  const esquece = () => { try { sessionStorage.removeItem(KIMP); } catch (e) {} if (id.startsWith('c:')) deleteDoc(ref).then(checaCorreio).catch(() => {}); };
+  try {
+    const sn = await getDoc(ref);
+    if (!sn.exists()) { esquece(); alert('Este link não existe mais.'); return; }
+    const p = sn.data(), data = limpaDados(p.data), nome = String(p.nome || 'Tabela recebida').slice(0, 60), cartoes = limpaCartoes(p.cartoes, data);
+    await window.abrirModalNuvem();
+    if (!cacheP || !cacheT) return;
+    if (cartoes && !cacheD) await carregarBaralhos();
+    const c = dialogo(String(p.nomeDono || 'Alguém').slice(0, 40) + ' enviou uma tabela');
+    paragrafo(c, nome + (cartoes ? ' · com ' + pl(cartoes.oclusoes.length, 'cartão', 'cartões') : ''));
+    c.appendChild(previaGrande(data));
+    const sp = seletor(c, 'Salvar no caderno', [['', 'Início']].concat(cacheP.map(x => [x.id, trilha(x.id).map(y => y.nome).join(' / ')]).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'))));
+    const sd = cartoes ? seletor(c, 'Baralho dos cartões', [['+', 'Criar baralho novo com o nome da tabela']].concat(cacheD.map(d => [d.id, nomeBaralho(d)]), [['', 'Não importar os cartões']])) : null;
+    const aceitar = botao('cv-btn pri', 'check', 'Aceitar', async () => {
+      aceitar.disabled = true;
+      const agora = new Date().toISOString(), reg = { nome: nome, data: data, pastaId: sp.value || null, criadoEm: agora, atualizadoEm: agora };
+      let tid;
+      try { tid = (await addDoc(colT(), reg)).id; } catch (e) { aceitar.disabled = false; alert('Não foi possível salvar agora. Tente de novo.'); return; }
+      cacheT.push({ id: tid, ...reg }); esquece();
+      if (sd && sd.value) {
+        try {
+          let d = sd.value;
+          if (d === '+') { const dk = { nome: nome, paiId: null, nTabelas: 0, nCartoes: 0, criadoEm: agora }; d = (await addDoc(colD(), dk)).id; cacheD.push({ id: d, ...dk }); }
+          await addDoc(colI(d), { tabelaId: tid, ...cartoes, cartoes: {}, criadoEm: agora });
+          await carregarItens(d); await atualizaContagem(d);
+        } catch (e) { alert('A tabela foi salva, mas os cartões não puderam ser criados.'); }
+      }
+      fecharDialogo(); pastaAtual = reg.pastaId; limpaBusca(); render();
+      if (window.toast) window.toast('Tabela importada');
+    });
+    botoes(c, [botao('cv-btn', '', 'Recusar', () => { esquece(); fecharDialogo(); }), aceitar]);
+  } catch (e) {
+    alert(e && e.code === 'permission-denied' ? 'Não foi possível abrir o link: o compartilhamento ainda não foi liberado.' : 'Não foi possível abrir o link agora. Recarregue a página para tentar de novo.');
+  } finally { importando = false; }
+}
+
+// ===== Social: perfil, amigos, ofensiva em dupla e correio =====
+const KAMIGO = 'tabeLaLaAmigo';
+const eu = () => auth.currentUser.uid;
+const meuNome = () => ($('authUserNome').textContent || 'Sem nome').slice(0, 40);
+function guardaConvite() {
+  const m = location.hash.match(/^#amigo=([A-Z2-9]{12})$/); if (!m) return false;
+  try { sessionStorage.setItem(KAMIGO, m[1]); history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  return true;
+}
+guardaConvite();
+window.addEventListener('hashchange', () => { if (guardaConvite() && auth.currentUser && $('authOverlay').hidden) abrirSocial(); });
+const diasEstudados = () => Object.keys(hist || {}).filter(k => hist[k].n > 0).sort().slice(-400);
+async function publicaPerfil() {
+  try { if (!hist) await carregarHist(); await setDoc(doc(db, 'perfis', eu()), { nome: meuNome(), dias: diasEstudados() }); } catch (e) {}
+}
+let tPerfil = null;
+function agendaPerfil() { clearTimeout(tPerfil); tPerfil = setTimeout(() => { if (auth.currentUser) publicaPerfil(); }, 3000); }
+// Dias seguidos presentes no conjunto, contando de hoje (ou ontem), a partir de "desde".
+function sequencia(dias, desde) {
+  const t = new Date(Date.now() - 4 * 3600000), k = i => chaveDia(new Date(t.getFullYear(), t.getMonth(), t.getDate() - i, 12));
+  let n = 0; for (let i = dias.has(k(0)) ? 0 : 1; dias.has(k(i)) && k(i) >= desde; i++) n++;
+  return n;
+}
+async function listaAmigos() {
+  const sn = await getDocs(query(collection(db, 'amizades'), where('uids', 'array-contains', eu()))), l = [];
+  sn.forEach(d => l.push({ id: d.id, ...d.data() }));
+  return Promise.all(l.map(async a => {
+    const uid = a.uids.find(u => u !== eu());
+    let p = {}; try { const s = await getDoc(doc(db, 'perfis', uid)); if (s.exists()) p = s.data(); } catch (e) {}
+    return { id: a.id, uid: uid, nome: p.nome || (a.nomes || {})[uid] || 'Amigo', dias: new Set(p.dias || []), desde: chaveDia(new Date(Date.parse(a.criadoEm) - 4 * 3600000)) };
+  }));
+}
+async function lerCartas() { const sn = await getDocs(collection(db, 'correio', eu(), 'cartas')), l = []; sn.forEach(d => l.push({ id: d.id, ...d.data() })); return l; }
+async function checaCorreio() {
+  try { const n = (await lerCartas()).length; $('socBotao').lastElementChild.textContent = n ? 'Amigos (' + n + ')' : 'Amigos'; } catch (e) {}
+}
+async function aceitaConvite(codigo) {
+  const s = await getDoc(doc(db, 'convites', codigo));
+  if (!s.exists() || s.data().expira.toMillis() < Date.now()) { alert('Código inválido ou vencido. Peça um novo.'); return false; }
+  const c = s.data();
+  if (c.uid === eu()) { alert('Esse código é seu. Envie para a outra pessoa.'); return false; }
+  const uids = [eu(), c.uid].sort();
+  await setDoc(doc(db, 'amizades', uids.join('_')), { uids: uids, nomes: { [eu()]: meuNome(), [c.uid]: c.nome }, codigo: codigo, criadoEm: new Date().toISOString() });
+  alert('Agora você e ' + c.nome + ' são amigos. A ofensiva de vocês começou!');
+  return true;
+}
+function secao(c, titulo) { const h = document.createElement('h4'); h.textContent = titulo; c.appendChild(h); }
+function linhaSoc(c, titulo, sub, acoes) {
+  const l = document.createElement('div'); l.className = 'soc-linha';
+  const t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small');
+  b.textContent = titulo; s.textContent = sub; t.append(b, s); l.append(t, ...acoes); c.appendChild(l);
+}
+async function abrirSocial() {
+  if ($('cadView').hidden) await window.abrirModalNuvem();
+  const c = dialogo('Amigos'), aviso = paragrafo(c, 'Carregando...');
+  try {
+    await publicaPerfil();
+    const [amigos, cartas] = await Promise.all([listaAmigos(), lerCartas()]);
+    if (!c.isConnected) return;
+    aviso.remove();
+    const meus = new Set(diasEstudados());
+    secao(c, 'Seu perfil');
+    linhaSoc(c, meuNome(), pl(sequencia(meus, ''), 'dia seguido', 'dias seguidos') + ' · ' + pl(amigos.length, 'amigo', 'amigos'),
+      [botao('cv-btn', 'pen', 'Nome', () => { $('authUserBtn').click(); })]);
+    secao(c, 'Caixa de correio');
+    if (!cartas.length) paragrafo(c, 'Nenhuma tabela esperando. Para enviar uma, abra os três pontinhos dela em Cadernos e toque em "Compartilhar link".');
+    cartas.forEach(m => linhaSoc(c, m.nome, 'de ' + m.nomeDe + (m.cartoes ? ' · com cartões' : ''),
+      [botao('cv-btn pri', 'envelope-open', 'Abrir', () => { sessionStorage.setItem(KIMP, 'c:' + m.id); verImportacao(); })]));
+    secao(c, 'Ofensiva dos amigos');
+    if (!amigos.length) paragrafo(c, 'Você ainda não tem amigos por aqui.');
+    amigos.forEach(a => {
+      const juntos = new Set([...meus].filter(k => a.dias.has(k)));
+      linhaSoc(c, a.nome, pl(sequencia(juntos, a.desde), 'dia juntos', 'dias juntos') + ' · ofensiva de ' + a.nome + ': ' + sequencia(a.dias, ''), [
+        botao('cv-btn', 'user-minus', 'Remover', async () => {
+          if (!confirm('Remover ' + a.nome + '? A ofensiva de vocês será perdida.')) return;
+          try { await deleteDoc(doc(db, 'amizades', a.id)); abrirSocial(); } catch (e) { alert('Não foi possível remover agora.'); }
+        })]);
+    });
+    secao(c, 'Adicionar amigo');
+    const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'Cole o código recebido'; inp.maxLength = 20;
+    try { inp.value = sessionStorage.getItem(KAMIGO) || ''; sessionStorage.removeItem(KAMIGO); } catch (e) {}
+    c.appendChild(inp);
+    botoes(c, [
+      botao('cv-btn', 'ticket', 'Gerar meu código', async () => {
+        try {
+          const cod = novoCodigo();
+          await setDoc(doc(db, 'convites', cod), { uid: eu(), nome: meuNome(), expira: new Date(Date.now() + 24 * 3600000) });
+          const n = dialogo('Seu código de amizade');
+          paragrafo(n, 'Vale por 24 horas. Mande o código ou o link para quem você quer adicionar.');
+          const i = document.createElement('input'); i.readOnly = true; i.value = fmtCodigo(cod); n.appendChild(i);
+          botoes(n, [botao('cv-btn', '', 'Voltar', abrirSocial), botao('cv-btn', 'copy', 'Copiar código', () => copiar(i.value)), botao('cv-btn pri', 'link', 'Copiar link', () => copiar(location.origin + location.pathname + '#amigo=' + cod))]);
+        } catch (e) { alert('Não foi possível gerar o código agora.'); }
+      }),
+      botao('cv-btn pri', 'user-plus', 'Adicionar', async () => {
+        const cod = limpaCodigo(inp.value); if (cod.length !== 12) { alert('Digite o código completo.'); return; }
+        try { if (await aceitaConvite(cod)) abrirSocial(); } catch (e) { alert('Não foi possível adicionar agora.'); }
+      })]);
+    botoes(c, [botao('cv-btn', '', 'Fechar', () => { fecharDialogo(); checaCorreio(); })]);
+    checaCorreio();
+  } catch (e) {
+    aviso.textContent = 'Não foi possível carregar. Confira a internet e se as regras sociais foram publicadas.';
+    botoes(c, [botao('cv-btn', '', 'Fechar', fecharDialogo)]);
+  }
+}
+async function opcaoAmigo(c, t, pegaCartoes) {
+  let amigos = []; try { amigos = await listaAmigos(); } catch (e) {}
+  if (!amigos.length || !c.isConnected) return;
+  const s = seletor(c, 'Ou envie para a caixa de correio de', amigos.map(a => [a.uid, a.nome]));
+  const b = botao('cv-btn pri', 'paper-plane', 'Enviar ao amigo', async () => {
+    b.disabled = true;
+    try {
+      await addDoc(collection(db, 'correio', s.value, 'cartas'), { de: eu(), nomeDe: meuNome(), nome: t.nome, data: t.data, cartoes: pegaCartoes(), criadoEm: new Date().toISOString() });
+      fecharDialogo(); if (window.toast) window.toast('Tabela enviada');
+    } catch (e) { b.disabled = false; alert('Não foi possível enviar agora.'); }
+  });
+  botoes(c, [b]);
+}
+$('socBotao').onclick = () => abrirSocial();
+
 async function temAcesso(user) {
   let admin = false;
   try { admin = (await getDoc(doc(db, 'admins', user.uid))).exists(); } catch (e) {}
@@ -4470,6 +4734,7 @@ async function aoEntrar(user) {
     $('authOverlay').hidden = true;
     $('authUserBtn').style.display = 'inline-flex';
     $('authLogoutBtn').style.display = 'inline-flex';
+    setTimeout(async () => { await verImportacao(); let a = null; try { a = sessionStorage.getItem(KAMIGO); } catch (e) {} if (a) abrirSocial(); else checaCorreio(); }, 300);
     $('authUserNome').textContent = $('authUserNome').textContent || user.email;
     try {
       const snap = await getDoc(doc(db, 'users', user.uid));
@@ -4480,7 +4745,7 @@ async function aoEntrar(user) {
   } else {
     ativando = false; window.tabelalaAdmin = false; $('authOverlay').classList.remove('ativar'); $('authAdminBtn').style.display = 'none';
     $('authGo').textContent = modoCriar ? 'Criar conta' : 'Entrar'; $('authCodigoWrap').style.display = modoCriar ? 'block' : 'none';
-    window.tabelalaUser = null; buscaTxt = ''; $('cvBuscaTxt').value = '';
+    fecharDialogo(); window.tabelalaUser = null; buscaTxt = ''; $('cvBuscaTxt').value = '';
     cacheP = null; cacheT = null; pastaAtual = null; moverItem = null; cacheD = null; cacheI = {}; deckAtual = null; escolhaPara = null; mont = null; est = null; hist = null; moverDeck = null; fechados.clear();
     document.getElementById('cadView').hidden = true; document.getElementById('adminView').hidden = true; document.body.style.overflow = '';
     $('authUserBtn').style.display = 'none';
