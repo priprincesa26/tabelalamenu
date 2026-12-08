@@ -933,6 +933,29 @@ html.modal-open,body.modal-open{overflow:hidden}
 #authUserBtn{display:none;align-items:center;gap:6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #authLogoutBtn{display:none}
 
+#authCodigoWrap{display:none}
+.auth-card .auth-sair{display:none}
+#authOverlay.ativar .auth-tabs,#authOverlay.ativar #authNomeWrap,#authOverlay.ativar #authEmailWrap,#authOverlay.ativar #authSenhaWrap,#authOverlay.ativar #authEsqueci{display:none}
+#authOverlay.ativar #authCodigoWrap{display:block}
+#authOverlay.ativar .auth-sair{display:block}
+#authCodigo{letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+#adminView{position:fixed;inset:0;z-index:95000;background:#f6f4f1;color:#1f1d24;font-family:'Inter',system-ui,sans-serif;display:flex;flex-direction:column}
+#adminView[hidden]{display:none}
+.ad-top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#1f1d24;color:#fff}
+.ad-top h2{margin:0 auto 0 4px;font-size:1.2rem;font-weight:600}
+.ad-top button,.ad-box button{border:1px solid #d9d4cc;background:#fff;color:#1f1d24;border-radius:6px;padding:8px 12px;cursor:pointer;font:500 .85rem 'Inter',system-ui,sans-serif}
+.ad-top button.pri,.ad-box button.pri{background:#1f1d24;color:#fff;border-color:#1f1d24}
+.ad-corpo{flex:1;overflow:auto;padding:16px;max-width:900px;width:100%;margin:0 auto;box-sizing:border-box}
+.ad-box{background:#fff;border:1px solid #e6e2dc;border-radius:10px;padding:14px;margin:0 0 14px}
+.ad-box h3{margin:0 0 8px;font-size:1rem}
+.ad-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ad-linha input{padding:8px;border:1px solid #d9d4cc;border-radius:6px;font:inherit;min-width:0}
+.ad-cod{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 4px;border-bottom:1px solid #eee8e0}
+.ad-cod code{font-weight:700;letter-spacing:.08em;font-size:.95rem}
+.ad-cod .ad-st{color:#6b6760;font-size:.82rem;flex:1 1 180px}
+.ad-cod .ad-st.livre{color:#1f8a4c}
+.ad-aviso{color:#6b6760;font-size:.85rem;margin:6px 0}
+
 .fc-hid *{visibility:hidden}
 .fc-alvo{box-shadow:inset 0 0 0 3px var(--mascara-alvo,#e0a100)}
 .fc-alvo.fc-hid::after{content:'?';visibility:visible;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mascara-alvo-tx,#1f1d24);font-weight:800;font-size:1.3rem}
@@ -1240,11 +1263,24 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
       <button type="button" id="authTabCriar">Criar conta</button>
     </div>
     <div id="authNomeWrap" style="display:none"><label for="authNome">Seu nome</label><input id="authNome" type="text" maxlength="40" autocomplete="nickname"></div>
-    <label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email">
-    <label for="authSenha">Senha</label><input id="authSenha" type="password" autocomplete="current-password">
+    <div id="authCodigoWrap"><label for="authCodigo">Código de acesso</label><input id="authCodigo" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX"><p class="auth-sub" style="margin:8px 0 0;font-size:.8rem">O código vem junto com a sua compra. Cada código vale para uma única conta.</p></div>
+    <div id="authEmailWrap"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email"></div>
+    <div id="authSenhaWrap"><label for="authSenha">Senha</label><input id="authSenha" type="password" autocomplete="current-password"></div>
     <button type="button" class="auth-go" id="authGo">Entrar</button>
     <button type="button" class="auth-link" id="authEsqueci">Esqueci minha senha</button>
+    <button type="button" class="auth-link auth-sair" id="authSairAtivar">Sair desta conta</button>
     <div id="authMsg"></div>
+  </div>
+</div>
+<div id="adminView" hidden>
+  <div class="ad-top"><button onclick="fecharAdmin()"><i class="fas fa-arrow-left"></i> Voltar</button><h2>Acessos</h2></div>
+  <div class="ad-corpo">
+    <div class="ad-box"><h3>Gerar códigos de acesso</h3>
+      <div class="ad-linha"><label>Quantidade <input id="adQtd" type="number" min="1" max="50" value="5" style="width:70px"></label>
+      <label>Anotação <input id="adNota" type="text" maxlength="60" placeholder="ex.: lote de dezembro"></label>
+      <button class="pri" id="adGerar">Gerar</button></div>
+      <p class="ad-aviso">Cada código vale para uma única conta. Mande um código a cada pessoa que comprar.</p></div>
+    <div class="ad-box"><h3>Seus códigos</h3><div class="ad-linha"><button id="adCopiarLivres">Copiar todos os livres</button></div><div id="adLista"></div></div>
   </div>
 </div>
 <header class="site-header">
@@ -1257,6 +1293,7 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
             <button class="tb-btn tb-switch" id="editToggle" aria-pressed="true" onclick="toggleEditDock()" title="Mostrar ou ocultar os botões de edição abaixo da tabela">Editar <i class="fas fa-toggle-on"></i></button>
             <button class="tb-btn" data-menu="menuAparencia" onclick="toggleMenu(this,'menuAparencia')">Aparência <i class="fas fa-chevron-down caret"></i></button>
             <button class="tb-btn" onclick="abrirModalNuvem()"><i class="fas fa-book-open"></i> Cadernos</button>
+            <button class="tb-btn" id="authAdminBtn" style="display:none" onclick="abrirAdmin()"><i class="fas fa-key"></i> Acessos</button>
             <button class="tb-btn" data-menu="menuArquivo" onclick="toggleMenu(this,'menuArquivo')">Arquivo <i class="fas fa-chevron-down caret"></i></button>
             <button class="tb-btn" data-menu="menuCompartilhar" onclick="toggleMenu(this,'menuCompartilhar')">Compartilhar <i class="fas fa-chevron-down caret"></i></button>
         </nav>
@@ -3294,8 +3331,8 @@ window.addEventListener('load', () => setTimeout(() => { setHeaderMode($('header
 <script>setTimeout(function(){var o=document.getElementById("authOverlay"),w=document.getElementById("authWait");if(o&&w&&o.classList.contains("carregando")){w.textContent="Está demorando. Verifique sua internet e recarregue a página."}},10000);</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, increment, collection, addDoc, getDocs, updateDoc, deleteDoc, deleteField, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, increment, collection, addDoc, getDocs, updateDoc, deleteDoc, deleteField, query, orderBy, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAhz6_2XDml-jtJwFlLZDYgAGOQQFk1JXQ",
@@ -3323,6 +3360,7 @@ function traduzErro(e) {
   if (c === 'auth/invalid-email') return 'Esse e-mail não parece válido.';
   if (c === 'auth/too-many-requests') return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
   if (c === 'auth/network-request-failed') return 'Sem conexão com a internet.';
+  if (c === 'codigo/invalido' || c === 'permission-denied' || c === 'not-found') return 'Código inválido ou já utilizado. Confira se digitou certo.';
   if (c === 'auth/unauthorized-domain') return 'Este endereço do site ainda não foi liberado no Firebase.';
   return 'Não foi possível concluir. Tente de novo.';
 }
@@ -3331,6 +3369,7 @@ function setModo(criar) {
   $('authTabEntrar').classList.toggle('on', !criar);
   $('authTabCriar').classList.toggle('on', criar);
   $('authNomeWrap').style.display = criar ? 'block' : 'none';
+  $('authCodigoWrap').style.display = criar ? 'block' : 'none';
   $('authGo').textContent = criar ? 'Criar conta' : 'Entrar';
   $('authSenha').autocomplete = criar ? 'new-password' : 'current-password';
   msg('');
@@ -3338,27 +3377,57 @@ function setModo(criar) {
 $('authTabEntrar').addEventListener('click', () => setModo(false));
 $('authTabCriar').addEventListener('click', () => setModo(true));
 
+const ALFABETO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const limpaCodigo = c => String(c || '').toUpperCase().replace(/[^A-Z2-9]/g, '');
+let criando = false, ativando = false, manterSenha = false;
+async function ativarCodigo(user, codigoBruto, nome) {
+  const codigo = limpaCodigo(codigoBruto);
+  if (codigo.length !== 12) { const e = new Error('invalido'); e.code = 'codigo/invalido'; throw e; }
+  const agora = new Date().toISOString(), b = writeBatch(db);
+  b.update(doc(db, 'codigos', codigo), { usado: true, uid: user.uid, email: user.email || '', usadoEm: agora });
+  b.set(doc(db, 'acessos', user.uid), { codigo: codigo, criadoEm: agora });
+  await b.commit();
+  try { await setDoc(doc(db, 'users', user.uid), nome ? { nome: nome, email: user.email || '', criadoEm: agora } : { email: user.email || '' }, { merge: true }); } catch (e) {}
+}
 async function enviar() {
+  if (ativando) return;
   const email = $('authEmail').value.trim();
   const senha = $('authSenha').value;
   const nome = $('authNome').value.trim();
+  const codigo = $('authCodigo').value;
   if (!email || !senha) { msg('Preencha o e-mail e a senha.', 'erro'); return; }
   if (modoCriar && !nome) { msg('Escreva o seu nome.', 'erro'); return; }
+  if (modoCriar && limpaCodigo(codigo).length !== 12) { msg('Digite o código de acesso completo (12 letras e números).', 'erro'); return; }
   $('authGo').disabled = true; msg('Aguarde...');
   try {
     if (modoCriar) {
+      criando = true;
       const cred = await createUserWithEmailAndPassword(auth, email, senha);
-      await setDoc(doc(db, 'users', cred.user.uid), { nome: nome, email: email, criadoEm: new Date().toISOString() });
-      $('authUserNome').textContent = nome;
+      try { await ativarCodigo(cred.user, codigo, nome); }
+      catch (e) {
+        const negado = e && (e.code === 'permission-denied' || e.code === 'not-found' || e.code === 'codigo/invalido');
+        if (negado) { manterSenha = true; setTimeout(() => { manterSenha = false; }, 2000); try { await deleteUser(cred.user); } catch (x) {} criando = false; msg(traduzErro(e), 'erro'); $('authGo').disabled = false; return; }
+        criando = false; await aoEntrar(cred.user); $('authGo').disabled = false; return;
+      }
+      $('authUserNome').textContent = nome; criando = false; await aoEntrar(cred.user);
     } else {
       await signInWithEmailAndPassword(auth, email, senha);
     }
     msg('');
-  } catch (e) { msg(traduzErro(e), 'erro'); }
+  } catch (e) { criando = false; msg(traduzErro(e), 'erro'); }
   $('authGo').disabled = false;
 }
-$('authGo').addEventListener('click', enviar);
-['authEmail', 'authSenha', 'authNome'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') enviar(); }));
+async function ativarConta() {
+  const user = auth.currentUser; if (!user) return;
+  if (limpaCodigo($('authCodigo').value).length !== 12) { msg('Digite o código de acesso completo (12 letras e números).', 'erro'); return; }
+  $('authGo').disabled = true; msg('Aguarde...');
+  try { await ativarCodigo(user, $('authCodigo').value, ''); ativando = false; await aoEntrar(user); msg(''); }
+  catch (e) { msg(traduzErro(e), 'erro'); }
+  $('authGo').disabled = false;
+}
+$('authGo').addEventListener('click', () => { if (ativando) ativarConta(); else enviar(); });
+$('authSairAtivar').addEventListener('click', () => signOut(auth));
+['authEmail', 'authSenha', 'authNome', 'authCodigo'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { if (ativando) ativarConta(); else enviar(); } }));
 
 $('authEsqueci').addEventListener('click', async () => {
   const email = $('authEmail').value.trim();
@@ -3779,12 +3848,21 @@ async function carregarHist() {
   try { const sn = await getDoc(doc(db, 'users', auth.currentUser.uid)); nuvem = (sn.exists() && sn.data().historico) || {}; } catch (e) {}
   hist = Object.assign({}, local, nuvem);
 }
+const pendHist = {}; let tHist = null;
+function enviaHist() {
+  const ks = Object.keys(pendHist); if (!ks.length || !auth.currentUser) return;
+  const upd = {}; ks.forEach(k => { upd[k] = { n: increment(pendHist[k].n), e: increment(pendHist[k].e) }; delete pendHist[k]; });
+  setDoc(doc(db, 'users', auth.currentUser.uid), { historico: upd }, { merge: true }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') enviaHist(); });
+window.addEventListener('pagehide', enviaHist);
 function registraEstudo(k, n, e) {
   if (!hist) hist = {};
   const h = hist[k] || { n: 0, e: 0 };
   hist[k] = { n: Math.max(0, (h.n || 0) + n), e: Math.max(0, (h.e || 0) + e) };
   try { localStorage.setItem(chaveHist(), JSON.stringify(hist)); } catch (x) {}
-  setDoc(doc(db, 'users', auth.currentUser.uid), { historico: { [k]: { n: increment(n), e: increment(e) } } }, { merge: true }).catch(() => {});
+  const p = pendHist[k] || (pendHist[k] = { n: 0, e: 0 }); p.n += n; p.e += e;
+  clearTimeout(tHist); tHist = setTimeout(enviaHist, 20000);
 }
 function painelEstatisticas(box) {
   const h = hist || {}, agora = new Date(Date.now() - 4 * 3600000);
@@ -4312,9 +4390,27 @@ window.abrirModalNuvem = async function () {
   catch (e) { cacheP = null; cacheT = null; document.getElementById('cloudList').innerHTML = '<div class="cv-empty">Não foi possível carregar agora. Verifique a internet.</div>'; }
 };
 
-onAuthStateChanged(auth, async (user) => {
+async function temAcesso(user) {
+  let admin = false;
+  try { admin = (await getDoc(doc(db, 'admins', user.uid))).exists(); } catch (e) {}
+  window.tabelalaAdmin = admin;
+  if (admin) return true;
+  try { return (await getDoc(doc(db, 'acessos', user.uid))).exists(); } catch (e) { return false; }
+}
+async function aoEntrar(user) {
   $('authOverlay').classList.remove('carregando');
   if (user) {
+    const ok = await temAcesso(user);
+    $('authAdminBtn').style.display = window.tabelalaAdmin ? 'inline-flex' : 'none';
+    if (!ok) {
+      ativando = true; $('authOverlay').classList.add('ativar'); $('authOverlay').hidden = false;
+      $('authGo').textContent = 'Ativar acesso'; $('authCodigoWrap').style.display = 'block';
+      msg('Sua conta ainda não tem acesso. Digite o código que veio com a sua compra.');
+      $('authUserBtn').style.display = 'none'; $('authLogoutBtn').style.display = 'none';
+      return;
+    }
+    ativando = false; $('authOverlay').classList.remove('ativar'); $('authGo').textContent = modoCriar ? 'Criar conta' : 'Entrar';
+    $('authCodigoWrap').style.display = modoCriar ? 'block' : 'none'; $('authCodigo').value = '';
     $('authOverlay').hidden = true;
     $('authUserBtn').style.display = 'inline-flex';
     $('authLogoutBtn').style.display = 'inline-flex';
@@ -4326,16 +4422,62 @@ onAuthStateChanged(auth, async (user) => {
     } catch (e) {}
     window.tabelalaUser = user;
   } else {
+    ativando = false; window.tabelalaAdmin = false; $('authOverlay').classList.remove('ativar'); $('authAdminBtn').style.display = 'none';
+    $('authGo').textContent = modoCriar ? 'Criar conta' : 'Entrar'; $('authCodigoWrap').style.display = modoCriar ? 'block' : 'none';
     window.tabelalaUser = null;
     cacheP = null; cacheT = null; pastaAtual = null; moverItem = null; cacheD = null; cacheI = {}; deckAtual = null; escolhaPara = null; mont = null; est = null; hist = null; moverDeck = null; fechados.clear();
-    document.getElementById('cadView').hidden = true; document.body.style.overflow = '';
+    document.getElementById('cadView').hidden = true; document.getElementById('adminView').hidden = true; document.body.style.overflow = '';
     $('authUserBtn').style.display = 'none';
     $('authLogoutBtn').style.display = 'none';
     $('authUserNome').textContent = '';
-    $('authSenha').value = '';
+    if (!manterSenha) $('authSenha').value = '';
     $('authOverlay').hidden = false;
   }
-});
+}
+onAuthStateChanged(auth, user => { if (criando) return; aoEntrar(user); });
+
+// ===== Painel de acessos (só para a administradora) =====
+let listaCod = [];
+const fmtCodigo = c => c.replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3');
+function novoCodigo() { const b = new Uint32Array(12); crypto.getRandomValues(b); return Array.from(b, x => ALFABETO[x % ALFABETO.length]).join(''); }
+async function copiar(txt) { try { await navigator.clipboard.writeText(txt); return true; } catch (e) { prompt('Copie o texto abaixo:', txt); return false; } }
+async function carregarCodigos() {
+  const sn = await getDocs(collection(db, 'codigos')); listaCod = [];
+  sn.forEach(x => listaCod.push(Object.assign({ id: x.id }, x.data())));
+  listaCod.sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)));
+  const box = $('adLista'); box.innerHTML = '';
+  if (!listaCod.length) { box.innerHTML = '<p class="ad-aviso">Nenhum código gerado ainda.</p>'; return; }
+  listaCod.forEach(c => {
+    const l = document.createElement('div'); l.className = 'ad-cod';
+    const cd = document.createElement('code'); cd.textContent = fmtCodigo(c.id);
+    const st = document.createElement('div'); st.className = 'ad-st' + (c.usado ? '' : ' livre');
+    st.textContent = c.usado ? 'Usado por ' + (c.email || 'conta sem e-mail') + ' em ' + new Date(c.usadoEm).toLocaleDateString('pt-BR') : 'Livre' + (c.nota ? ' · ' + c.nota : '');
+    l.append(cd, st);
+    if (!c.usado) { const b = document.createElement('button'); b.textContent = 'Copiar'; b.onclick = async () => { if (await copiar(fmtCodigo(c.id))) { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); } }; l.appendChild(b); }
+    else if (c.uid) { const b = document.createElement('button'); b.textContent = 'Revogar acesso'; b.onclick = async () => { if (!confirm('Revogar o acesso de ' + (c.email || 'esta conta') + '? A pessoa não vai conseguir mais usar o site, e o código não pode ser reaproveitado.')) return; try { await deleteDoc(doc(db, 'acessos', c.uid)); alert('Acesso revogado.'); } catch (e) { alert('Não foi possível revogar agora.'); } }; l.appendChild(b); }
+    box.appendChild(l);
+  });
+}
+window.abrirAdmin = async function () {
+  if (!window.tabelalaAdmin) return;
+  $('adminView').hidden = false; document.body.style.overflow = 'hidden';
+  $('adLista').innerHTML = '<p class="ad-aviso">Carregando...</p>';
+  try { await carregarCodigos(); } catch (e) { $('adLista').innerHTML = '<p class="ad-aviso">Não foi possível carregar agora.</p>'; }
+};
+window.fecharAdmin = function () { $('adminView').hidden = true; document.body.style.overflow = ''; };
+$('adGerar').onclick = async () => {
+  const n = Math.max(1, Math.min(50, parseInt($('adQtd').value, 10) || 1)), nota = $('adNota').value.trim().slice(0, 60), agora = new Date().toISOString();
+  $('adGerar').disabled = true;
+  try {
+    const b = writeBatch(db); const novos = [];
+    for (let i = 0; i < n; i++) { const c = novoCodigo(); novos.push(c); b.set(doc(db, 'codigos', c), { usado: false, criadoEm: agora, nota: nota }); }
+    await b.commit(); await carregarCodigos();
+    await copiar(novos.map(fmtCodigo).join('\n'));
+    alert(n === 1 ? 'Código gerado e copiado.' : n + ' códigos gerados e copiados (um por linha).');
+  } catch (e) { alert('Não foi possível gerar os códigos agora. Confira se as regras de segurança foram atualizadas no Firebase.'); }
+  $('adGerar').disabled = false;
+};
+$('adCopiarLivres').onclick = async () => { const l = listaCod.filter(c => !c.usado).map(c => fmtCodigo(c.id)); if (!l.length) { alert('Não há códigos livres.'); return; } await copiar(l.join('\n')); };
 </script>
 </body>
 </html>
