@@ -1185,13 +1185,13 @@ i.n0{background:#ece9f1}i.n1{background:#d5c8ec}i.n2{background:#ac94d6}i.n3{bac
 }
 
 /* ===== Aparência: claro/escuro e cor base ===== */
-#cadView,#socView{--base:#5b3f8c;--acento:#5b3f8c;--acento-tx:#fff;--hd-bg:#5b3f8c;--hd-fg:#fff;
+#cadView,#socView,#lkRaiz{--base:#5b3f8c;--tom:#5b3f8c;--acento:#5b3f8c;--acento-tx:#fff;--hd-bg:#5b3f8c;--hd-fg:#fff;
 --hd-soft:color-mix(in srgb,var(--hd-fg) 13%,transparent);--hd-line:color-mix(in srgb,var(--hd-fg) 28%,transparent);
---cart:#fff;--ink:#1f1d24;--ui-muted:#78737f;--fundo:color-mix(in srgb,var(--base) 9%,#fff);
---ui-line:color-mix(in srgb,var(--base) 16%,#e8e6ec);--ui-soft:color-mix(in srgb,var(--base) 6%,#fff);--suave:color-mix(in srgb,var(--acento) 10%,var(--cart));
+--cart:color-mix(in srgb,var(--tom) 12%,#fff);--ink:#1f1d24;--ui-muted:color-mix(in srgb,var(--tom) 22%,#514d59);--fundo:color-mix(in srgb,var(--tom) 28%,#fff);
+--ui-line:color-mix(in srgb,var(--tom) 38%,#e8e6ec);--ui-soft:color-mix(in srgb,var(--tom) 20%,#fff);--suave:color-mix(in srgb,var(--acento) 14%,var(--cart));
 background:var(--fundo);color:var(--ink);color-scheme:light}
-#cadView.escuro,#socView.escuro{--cart:color-mix(in srgb,var(--base) 9%,#1d1c22);--ink:#f1eff5;--ui-muted:#a7a2b1;--fundo:color-mix(in srgb,var(--base) 9%,#111014);
---ui-line:color-mix(in srgb,var(--base) 20%,#34323b);--ui-soft:color-mix(in srgb,var(--base) 11%,#25232b);color-scheme:dark}
+#cadView.escuro,#socView.escuro,#lkRaiz.escuro{--cart:color-mix(in srgb,var(--tom) 32%,#17161b);--ink:#f4f2f8;--ui-muted:#c3bfcc;--fundo:color-mix(in srgb,var(--tom) 24%,#0e0d11);
+--ui-line:color-mix(in srgb,var(--tom) 44%,#34323b);--ui-soft:color-mix(in srgb,var(--tom) 38%,#1f1e25);color-scheme:dark}
 #cadView :is(.cv-item,.cv-card,.cv-btn,.cv-up,.cv-dest,.cv-acoes button,.fc-modo,.cv-banner,.cv-empty,.dk-lista,.st-bloco,.dk-capa,.hm-ano button,.cv-card-mais){background:var(--cart);color:var(--ink);border-color:var(--ui-line)}
 #cadView .cv-empty{color:var(--ui-muted)}
 #cadView .cv-item{border-left-color:var(--acento)}
@@ -1223,8 +1223,8 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
 .ap-modos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
 .ap-modos button{border:1px solid var(--ui-line);background:transparent;color:var(--ink);border-radius:999px;padding:9px;cursor:pointer;font:500 .82rem var(--ui-font)}
 .ap-modos button.on{background:var(--acento);border-color:var(--acento);color:var(--acento-tx)}
-.ap-cores{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center}
-.ap-cores button{width:34px;height:34px;border-radius:50%;border:2px solid var(--cart);cursor:pointer}
+.ap-cores{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;justify-items:center}
+.ap-cores button{width:32px;height:32px;border-radius:50%;border:2px solid var(--cart);outline:1px solid var(--ui-line);cursor:pointer}
 .ap-cores button.on{box-shadow:0 0 0 2px var(--ink)}
 .ap-livre{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:.82rem}
 .ap-livre input{width:46px;height:32px;padding:0;border:1px solid var(--ui-line);border-radius:8px;background:none;cursor:pointer}
@@ -1600,6 +1600,42 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
 .dk-esq,.dk-dir{overflow:visible}
 .dk-dir{border-left:0;border-top:1px solid var(--ui-line)}
 }
+
+/* ===== v20: perfil compacto, mapa do ano inteiro, link e recebidas ===== */
+#secPerfil .p-band-top{flex:none;gap:6px;padding:14px 20px 10px}
+#socView .avatar-hero{width:clamp(78px,12.5vh,128px);height:clamp(78px,12.5vh,128px);font-size:clamp(2rem,5.5vh,3.4rem)}
+#socView .p-name-hero{font-size:clamp(1.5rem,3.2vh,2.1rem)}
+#socView .avatar-cam{width:32px;height:32px;right:-3%;bottom:0}
+#secPerfil .p-band-stats{flex:none;gap:10px 16px;padding:12px 24px}
+#socView .stat-ico{width:clamp(36px,5.4vh,54px);height:clamp(36px,5.4vh,54px);font-size:clamp(1rem,2.3vh,1.5rem);border-radius:13px}
+#socView .stat-num{font-size:clamp(1.25rem,2.8vh,1.9rem)}
+#secPerfil .p-band-heatmap{flex:1 0 auto;justify-content:center;padding:10px 18px 14px;overflow:visible}
+#socView #secPerfil{overflow-y:auto}
+.hm-rolo{overflow:visible;padding:8px 0 4px;container-type:inline-size}
+.hm-metade{--c:clamp(4px,calc((100cqw - 54px) / 28),15px);width:max-content;max-width:100%;margin:0 auto}
+.hm-metade+.hm-metade{margin-top:6px}
+.hm-meses,.hm-grade{min-width:0;margin:0;column-gap:2px;grid-auto-columns:var(--c);grid-template-columns:repeat(28,var(--c))}
+.hm-meses{margin-bottom:2px}
+.hm-grade{grid-template-rows:repeat(7,var(--c));row-gap:2px}
+.hm-grade i{width:var(--c);height:var(--c);border-radius:2px}
+#socView .hm-metade{--c:clamp(4px,min(calc((100cqw - 54px) / 28),1.35vh),15px)}
+#socView .hm-seq{margin-top:6px;gap:4px 14px;font-size:.76rem}
+#socView .hm-seq b{font-size:.95rem}
+@media (max-width:1060px){#socView .hm-metade{--c:clamp(4px,calc((100cqw - 54px) / 28),15px)}}
+#cadView i.n0,#socView i.n0{background:var(--ui-line)}
+#socView i.n1{background:color-mix(in srgb,var(--acento) 40%,var(--cart))}
+#socView i.n2{background:color-mix(in srgb,var(--acento) 52%,var(--cart))}
+#socView i.n3{background:color-mix(in srgb,var(--acento) 76%,var(--cart))}
+#socView i.n4{background:var(--acento)}
+#socView .hm-ano button{background:var(--cart);border-color:var(--ui-line);color:var(--ink)}
+#socView :is(.cv-btn,.cv-empty),#lkRaiz .cv-btn{background:var(--cart);color:var(--ink);border-color:var(--ui-line)}
+#socView .cv-btn.pri,#lkRaiz .cv-btn.pri{background:var(--acento);border-color:var(--acento);color:var(--acento-tx)}
+#cadView .fc-seg button:not(.on){background:var(--cart);color:var(--ink)}
+#lkRaiz{display:contents}
+#lkRaiz .lk-fundo{position:fixed;z-index:90500;font-family:var(--ui-font);color:var(--ink)}
+.inbox-acoes{display:flex;gap:6px}
+.inbox-acoes .btn-clean{flex:1;padding:7px 8px}
+.recebidas-area{margin-top:22px;padding-top:16px;border-top:1px solid var(--ui-line)}
 </style>
 </head>
 <body>
@@ -1876,17 +1912,15 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
         <button class="mi-card" onclick="salvarNuvem(true)"><b><i class="fas fa-copy"></i>Salvar como nova</b><small>Cria uma cópia nova na nuvem.</small></button>
     </div>
     <div class="mi-pair">
-        <button class="mi-card" onclick="saveToRecent()"><b><i class="far fa-floppy-disk"></i>Salvar neste dispositivo</b><small>Salva a tabela apenas neste navegador.</small></button>
-        <button class="mi-card" onclick="exportFile()"><b><i class="fas fa-file-arrow-down"></i>Exportar arquivo</b><small>Baixa um arquivo para guardar ou enviar.</small></button>
+        <button class="mi-card" onclick="closeMenus(); compartilharAtual()"><b><i class="fas fa-link"></i>Compartilhar por link</b><small>Gera um link da tabela, dos cards ou dos dois.</small></button>
+        <button class="mi-card" onclick="closeMenus(); importarPorLink()"><b><i class="fas fa-file-import"></i>Importar por link</b><small>Cole um link que você recebeu.</small></button>
     </div>
-    <div class="mi-note"><i class="fas fa-circle-info"></i><span>Salvar neste dispositivo guarda só neste navegador. Para ter a tabela em qualquer aparelho, use Salvar na nuvem.</span></div>
     <div class="mi-sep"></div>
-    <button class="mi" onclick="document.getElementById('importInput').click()"><i class="fas fa-file-arrow-up"></i>Importar arquivo</button>
     <button class="mi" onclick="openRecentModal()"><i class="fas fa-clock-rotate-left"></i>Tabelas recentes</button>
     <div class="mi-sep"></div>
     <button class="mi mi-danger" onclick="resetToDefault()"><i class="fas fa-rotate"></i>Restaurar padrão</button>
 </div>
-<input type="file" id="importInput" accept=".json,application/json" hidden onchange="importFile(event)">
+<div id="lkRaiz"></div>
 
 <div class="menu-panel" id="menuCompartilhar">
     <button class="mi" onclick="sharePNG()"><i class="far fa-image"></i>PNG</button>
@@ -2192,6 +2226,10 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
             <div class="inbox-area">
                 <div class="sec-title"><span>Caixa de entrada <small id="socNCartas"></small> <small id="socFiltro" class="soc-filtro" hidden></small></span><button type="button" class="btn-text" id="socOrdemC"><i class="fas fa-clock"></i> Mais recentes</button></div>
                 <div class="inbox-mini-grid" id="socCaixa"></div>
+            </div>
+            <div class="recebidas-area">
+                <div class="sec-title"><span>Últimas recebidas</span></div>
+                <div class="inbox-mini-grid" id="socRecebidas"></div>
             </div>
         </section>
         <section class="col-pane" id="secAmigos">
@@ -3609,29 +3647,8 @@ function goToSection(id) {
     }, 80);
 }
 
-/* ---------- Arquivo: exportar / importar ---------- */
+/* ---------- Arquivo ---------- */
 function fileBaseName() { return ($('customTitle').innerText || 'minha-tabela').trim().toLowerCase().replace(/[^a-z0-9à-ú]+/gi, '-').replace(/^-+|-+$/g, '') || 'minha-tabela'; }
-function exportFile() {
-    hCommit();
-    const blob = new Blob([JSON.stringify({ app: 'TabeLaLa', version: 2, data: buildTableData() })], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileBaseName() + '.tabelala.json';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    toast('Arquivo exportado');
-}
-function importFile(ev) {
-    const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-        try {
-            let o = JSON.parse(r.result); if (o && o.app === 'TabeLaLa' && o.data) o = o.data;
-            if (!o || !o.tableBody) throw 0;
-            hCommit(); hideMergeUI(); clearSel(); table.classList.remove('jane-austen-mode');
-            if (!loadPersistedData(JSON.stringify(o))) throw 0;
-            persistData(); toast('Tabela importada');
-        } catch (e) { toast('Esse arquivo não parece ser uma tabela do TabeLaLa.'); }
-    };
-    r.readAsText(f);
-}
 
 /* ---------- Compartilhar ---------- */
 function sharePNG() { toast('Gerando imagem…'); captureTableImage().then(downloadImage).catch(() => toast('Erro ao gerar imagem.')); }
@@ -3896,7 +3913,7 @@ window.salvarNuvem = async function (nova) {
   if (!u) { alert('Entre na sua conta primeiro.'); return; }
   let data;
   try { data = JSON.stringify(window.buildTableData()); } catch (e) { alert('Não foi possível ler a tabela.'); return; }
-  if (new Blob([data]).size > 900000) { alert('Esta tabela é grande demais para ser salva na nuvem por enquanto (costuma ser por causa de imagens). Use "Exportar arquivo" para guardá-la.'); return; }
+  if (new Blob([data]).size > 900000) { alert('Esta tabela é grande demais para ser salva na nuvem por enquanto (costuma ser por causa de imagens). Diminua ou remova algumas imagens e salve de novo.'); return; }
   let id = nova ? null : cid();
   if (id && !confirm('Você abriu esta tabela da nuvem. OK = atualizar a tabela salva. Cancelar = salvar como uma nova.')) id = null;
   const agora = new Date().toISOString();
@@ -3912,7 +3929,9 @@ window.salvarNuvem = async function (nova) {
     }
     if (!feito) {
       const reg = { nome: nomeAtual(), data: data, pastaId: pastaAtual || null, criadoEm: agora, atualizadoEm: agora };
+      try { await carregaRegistro(); } catch (e) {}
       const r = await addDoc(colT(), reg);
+      setDoc(doc(db, 'users', u.uid), { registro: { criadas: increment(1) } }, { merge: true }).catch(() => {});
       setCid(r.id);
       if (cacheT) cacheT.push({ id: r.id, ...reg });
       const cam = trilha(pastaAtual).map(p => p.nome);
@@ -4484,29 +4503,34 @@ function mapaAnual(box, refazer) {
   nav.append(ir('chevron-left', 'Ano anterior', ano - 1), lb, ir('chevron-right', 'Próximo ano', ano + 1));
   topo.append(tit, nav); mapa.appendChild(topo);
   const rolo = document.createElement('div'); rolo.className = 'hm-rolo';
-  const meses = document.createElement('div'); meses.className = 'hm-meses';
-  const grade = document.createElement('div'); grade.className = 'hm-grade';
-  const ini = new Date(ano, 0, 1, 12), vazios = ini.getDay(), hk = chaveDia(agora);
-  for (let i = 0; i < vazios; i++) grade.appendChild(document.createElement('span'));
-  let total = 0, dias = 0, semanaHoje = 0;
-  for (let d = new Date(ini), i = 0; d.getFullYear() === ano; d.setDate(d.getDate() + 1), i++) {
-    const k = chaveDia(d), q = qtd(k), c = document.createElement('i'), semana = Math.floor((i + vazios) / 7);
-    c.className = 'n' + (!q ? 0 : q < 10 ? 1 : q < 25 ? 2 : q < 50 ? 3 : 4) + (k === hk ? ' hj' : '');
-    c.title = d.toLocaleDateString('pt-BR') + ': ' + pl(q, 'resposta', 'respostas');
-    c.onclick = () => window.toast && window.toast(c.title);
-    grade.appendChild(c); total += q; if (q) dias++; if (k === hk) semanaHoje = semana;
-    if (d.getDate() === 1) { const m = document.createElement('span'); m.textContent = d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''); m.style.gridColumn = semana + 1; meses.appendChild(m); }
-  }
+  const hk = chaveDia(agora);
+  let total = 0, dias = 0;
+  // Um semestre por linha, para o ano inteiro caber sem cortar.
+  [0, 6].forEach(m0 => {
+    const metade = document.createElement('div'); metade.className = 'hm-metade';
+    const meses = document.createElement('div'); meses.className = 'hm-meses';
+    const grade = document.createElement('div'); grade.className = 'hm-grade';
+    const ini = new Date(ano, m0, 1, 12), fim = new Date(ano, m0 + 6, 1, 12), vazios = ini.getDay();
+    for (let i = 0; i < vazios; i++) grade.appendChild(document.createElement('span'));
+    for (let d = new Date(ini), i = 0; d < fim; d.setDate(d.getDate() + 1), i++) {
+      const k = chaveDia(d), q = qtd(k), c = document.createElement('i'), semana = Math.floor((i + vazios) / 7);
+      c.className = 'n' + (!q ? 0 : q < 10 ? 1 : q < 25 ? 2 : q < 50 ? 3 : 4) + (k === hk ? ' hj' : '');
+      c.title = d.toLocaleDateString('pt-BR') + ': ' + pl(q, 'resposta', 'respostas');
+      c.onclick = () => window.toast && window.toast(c.title);
+      grade.appendChild(c); total += q; if (q) dias++;
+      if (d.getDate() === 1) { const m = document.createElement('span'); m.textContent = d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''); m.style.gridColumn = semana + 1; meses.appendChild(m); }
+    }
+    metade.append(meses, grade); rolo.appendChild(metade);
+  });
   let melhor = 0, corrida = 0, anterior = null;
   Object.keys(h).filter(k => qtd(k)).sort().forEach(k => { const t = Date.parse(k + 'T12:00:00Z'); corrida = anterior !== null && t - anterior === 86400000 ? corrida + 1 : 1; anterior = t; melhor = Math.max(melhor, corrida); });
   const sq = document.createElement('div'); sq.className = 'hm-seq';
   sq.innerHTML = '<span><i class="fas fa-fire"></i><b>' + seq + '</b> ' + (seq === 1 ? 'dia seguido' : 'dias seguidos') + '</span><span><i class="fas fa-trophy"></i>Maior sequência: <b>' + melhor + '</b> ' + (melhor === 1 ? 'dia' : 'dias') + '</span><span><i class="fas fa-chart-simple"></i>Média: <b>' + (dias ? Math.round(total / dias) : 0) + '</b> respostas por dia estudado</span>';
   mapa.appendChild(sq);
-  rolo.append(meses, grade); mapa.appendChild(rolo);
+  mapa.appendChild(rolo);
   const rod = document.createElement('div'); rod.className = 'hm-rod';
   rod.innerHTML = '<span>' + pl(total, 'resposta', 'respostas') + ' em ' + pl(dias, 'dia', 'dias') + '</span><span class="hm-leg">Menos <i class="n0"></i><i class="n1"></i><i class="n2"></i><i class="n3"></i><i class="n4"></i> Mais</span>';
   mapa.appendChild(rod); box.appendChild(mapa);
-  requestAnimationFrame(() => { rolo.scrollLeft = Math.max(0, semanaHoje * 15 - rolo.clientWidth / 2); });
 }
 function painelEstatisticas(box) {
   const h = hist || {}, agora = new Date(Date.now() - 4 * 3600000);
@@ -4585,7 +4609,7 @@ function telaBaralho(box, bc, dk) {
       let sub = pl(n, 'cartão', 'cartões') + ' · ' + (it.modo === 'ocultaTodas' ? 'esconde todas' : 'esconde uma');
       try { if (t && it.forma) { const fm = formaAtual(t.data), a0 = it.forma; if (fm.l !== a0.l || fm.c !== a0.c || (a0.h !== undefined && fm.h !== a0.h)) sub += ' · atenção: a tabela mudou, revise as células'; } } catch (e) {}
       grade.appendChild(cartaoTab(t ? t.nome : 'Tabela não encontrada', sub, t ? t.data : null, t, () => t && editarItem(dk.id, it),
-        [...(t ? [['Editar células', () => editarItem(dk.id, it)]] : []), ['Remover do baralho', () => removerItem(dk.id, it), true]]));
+        [...(t ? [['Editar células', () => editarItem(dk.id, it)]] : []), ['Mover para outro baralho', () => moverCartoes(dk.id, it)], ['Remover do baralho', () => removerItem(dk.id, it), true]]));
     });
     dir.appendChild(grade);
   }
@@ -4885,13 +4909,14 @@ async function excluirTabela(t) {
   try { uso = await tabelaEmUso(t.id); } catch (e) { alert('Não foi possível conferir os baralhos agora. Tente de novo.'); return; }
   if (uso) { alert('Esta tabela está no baralho "' + uso + '". Remova-a do baralho antes de excluir.'); return; }
   if (!confirm('Excluir esta tabela da nuvem? Não dá para desfazer.')) return;
+  try { await carregaRegistro(); } catch (e) {}
   try { await deleteDoc(doc(colT(), t.id)); cacheT = cacheT.filter(x => x.id !== t.id); if (cid() === t.id) setCid(null); } catch (e) { alert('Não foi possível excluir agora.'); }
   render();
 }
 
 // ===== Aparência dos cadernos e flashcards =====
 const VISUAL_PADRAO = { escuro: false, cor: '#5b3f8c' };
-const CORES_BASE = ['#5b3f8c', '#9370db', '#d6568c', '#b3364a', '#d9772b', '#2f7d5b', '#1f8a8a', '#2a6fd6', '#24365e', '#4a4a52'];
+const CORES_BASE = ['#5b3f8c', '#9370db', '#d6568c', '#b3364a', '#d9772b', '#2f7d5b', '#1f8a8a', '#2a6fd6', '#24365e', '#4a4a52', '#ffffff', '#9a9a9f'];
 let visual = Object.assign({}, VISUAL_PADRAO);
 const chaveVisual = () => 'tabeLaLaVisual:' + auth.currentUser.uid;
 function luz(hex) { const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
@@ -4900,10 +4925,14 @@ const mistura = (a, b, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slic
 const textoSobre = c => razao(c, '#ffffff') >= razao(c, '#1f1d24') ? '#ffffff' : '#1f1d24';
 function aplicaVisual() {
   const cor = visual.cor;
+  // Tom que pinta o fundo. No escuro, cores quase brancas viram um cinza neutro.
+  const tom = visual.escuro && luz(cor) > 0.7 ? '#77767d' : cor;
+  const base = visual.escuro ? mistura('#17161b', tom, 0.32) : mistura('#ffffff', tom, 0.12);
   // Ajusta o destaque para continuar legível no claro e no escuro.
-  let acento = cor; for (let p = 0.1; p <= 0.9 && razao(acento, visual.escuro ? '#1d1c22' : '#ffffff') < 4; p += 0.1) acento = mistura(cor, visual.escuro ? '#ffffff' : '#000000', p);
-  [$('cadView'), $('socView')].forEach(v => v.classList.toggle('escuro', visual.escuro));
-  [['--base', cor], ['--acento', acento], ['--acento-tx', textoSobre(acento)], ['--hd-bg', cor], ['--hd-fg', textoSobre(cor)]].forEach(x => [$('cadView'), $('socView')].forEach(v => v.style.setProperty(x[0], x[1])));
+  let acento = cor; for (let p = 0.1; p <= 0.91 && razao(acento, base) < 4; p += 0.1) acento = mistura(cor, visual.escuro ? '#ffffff' : '#000000', p);
+  const alvos = [$('cadView'), $('socView'), $('lkRaiz')];
+  alvos.forEach(v => v.classList.toggle('escuro', visual.escuro));
+  [['--base', cor], ['--tom', tom], ['--acento', acento], ['--acento-tx', textoSobre(acento)], ['--hd-bg', cor], ['--hd-fg', textoSobre(cor)]].forEach(x => alvos.forEach(v => v.style.setProperty(x[0], x[1])));
   $('apClaro').classList.toggle('on', !visual.escuro); $('apEscuro').classList.toggle('on', visual.escuro);
   $('apCor').value = cor;
   [...$('apCores').children].forEach(b => b.classList.toggle('on', b.dataset.cor === cor));
@@ -4974,7 +5003,7 @@ function dialogo(titulo) {
   const f = document.createElement('div'); f.id = 'lkFundo'; f.className = 'lk-fundo';
   const c = document.createElement('div'); c.className = 'lk-caixa'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true');
   const h = document.createElement('h3'); h.textContent = titulo; c.appendChild(h);
-  f.appendChild(c); ($('socView').hidden ? $('cadView') : $('socView')).appendChild(f); return c;
+  f.appendChild(c); (!$('socView').hidden ? $('socView') : !$('cadView').hidden ? $('cadView') : $('lkRaiz')).appendChild(f); return c;
 }
 function paragrafo(c, texto) { const p = document.createElement('p'); p.textContent = texto; c.appendChild(p); return p; }
 function seletor(c, rotuloTxt, opcoes) {
@@ -4989,35 +5018,106 @@ function nomeBaralho(d) { const out = []; for (let x = d, g = 0; x && g++ < 30; 
 async function compartilharTabela(t) {
   const c = dialogo('Compartilhar "' + t.nome + '"');
   const aviso = paragrafo(c, 'Carregando...');
-  let comCartoes = [];
-  try {
-    if (!cacheD) await carregarBaralhos();
-    await Promise.all(cacheD.filter(d => !cacheI[d.id]).map(d => carregarItens(d.id)));
-    cacheD.forEach(d => (cacheI[d.id] || []).forEach(it => { if (it.tabelaId === t.id) comCartoes.push({ d: d, it: it }); }));
-  } catch (e) { cacheD = null; cacheI = {}; aviso.textContent = 'Não foi possível carregar seus cartões. Você ainda pode enviar só a tabela.'; comCartoes = []; }
+  let comCartoes = [], falhou = false;
+  try { if (t.id) comCartoes = (await cartoesDaTabela(t)).filter(x => (x.it.oclusoes || []).length); }
+  catch (e) { cacheD = null; cacheI = {}; falhou = true; }
   if (!c.isConnected) return;
-  if (aviso.textContent === 'Carregando...') aviso.textContent = 'Quem receber o link precisa ter acesso ao site e pode aceitar ou recusar.';
-  const opcoes = [['', 'Só a tabela']].concat(comCartoes.map((x, i) => [String(i), 'Tabela com os cartões de: ' + nomeBaralho(x.d) + ' (' + pl((x.it.oclusoes || []).length, 'cartão', 'cartões') + ')']));
-  const s = seletor(c, 'O que enviar', opcoes);
+  aviso.textContent = falhou ? 'Não foi possível carregar seus cards. Você ainda pode enviar só a tabela.'
+    : comCartoes.length ? 'Quem receber vê o que está sendo enviado, escolhe onde salvar e pode recusar.'
+    : 'Esta tabela ainda não tem cards em nenhum baralho, então só ela pode ser enviada.' + (t.id ? '' : ' (Se ela tiver cards, salve na nuvem e abra por lá.)');
+  paragrafo(c, 'O que enviar:').style.margin = '10px 0 0';
+  const modos = document.createElement('div'); modos.className = 'send-modes';
+  [['ambos', 'Tabela e cards'], ['tabela', 'Só a tabela'], ['so', 'Só os cards']].forEach(([v, r]) => {
+    const l = document.createElement('label'); l.className = 'mode-pill'; l.innerHTML = '<input type="radio" name="shModo">';
+    const i = l.firstChild; i.value = v; i.disabled = v !== 'tabela' && !comCartoes.length; i.checked = v === (comCartoes.length ? 'ambos' : 'tabela');
+    if (i.disabled) l.style.opacity = '.45';
+    l.append(r); modos.appendChild(l);
+  });
+  c.appendChild(modos);
+  const s = comCartoes.length ? seletor(c, 'Cards de qual baralho', comCartoes.map((x, i) => [String(i), nomeBaralho(x.d) + ' (' + pl(x.it.oclusoes.length, 'card', 'cards') + ')'])) : null;
+  const pacote = () => {
+    const m = modos.querySelector('input:checked').value;
+    return { cartoes: m === 'tabela' || !s ? null : pacoteCartoes(comCartoes[Number(s.value)].it), soCartoes: m === 'so' };
+  };
   const gerar = botao('cv-btn pri', 'link', 'Gerar link', async () => {
     gerar.disabled = true;
     try {
-      const x = s.value === '' ? null : comCartoes[Number(s.value)];
-      let cartoes = null;
-      if (x) { const it = x.it; cartoes = { oclusoes: it.oclusoes || [], modo: it.modo || 'ocultaUma' }; ['forma', 'corMasc', 'corAlvo'].forEach(k => { if (it[k]) cartoes[k] = it[k]; }); }
-      const r = await addDoc(collection(db, 'partilhas'), { dono: auth.currentUser.uid, nomeDono: $('authUserNome').textContent.slice(0, 40), nome: t.nome, data: t.data, cartoes: cartoes, soCartoes: modo === 'so', criadoEm: new Date().toISOString() });
+      const k = pacote();
+      const r = await addDoc(collection(db, 'partilhas'), { dono: auth.currentUser.uid, nomeDono: meuNome(), nome: t.nome, data: t.data, cartoes: k.cartoes, soCartoes: k.soCartoes, criadoEm: new Date().toISOString() });
       const url = location.origin + location.pathname + '#importar=' + r.id;
       const n = dialogo('Link pronto');
-      paragrafo(n, 'O link leva uma cópia da tabela como ela está agora. O seu progresso de estudo não vai junto.');
+      paragrafo(n, (k.soCartoes ? 'O link leva os cards (com a tabela de que eles precisam).' : k.cartoes ? 'O link leva a tabela e os cards.' : 'O link leva só a tabela.') + ' É uma cópia de como está agora, e o seu progresso de estudo não vai junto.');
       const inp = document.createElement('input'); inp.type = 'text'; inp.readOnly = true; inp.value = url; inp.onfocus = () => inp.select(); n.appendChild(inp);
       botoes(n, [botao('cv-btn', '', 'Fechar', fecharDialogo), botao('cv-btn pri', 'copy', 'Copiar link', async () => { if (await copiar(url) && window.toast) window.toast('Link copiado'); })]);
     } catch (e) { gerar.disabled = false; alert(e && e.code === 'permission-denied' ? 'O compartilhamento ainda não foi liberado no banco de dados.' : 'Não foi possível gerar o link agora.'); }
   });
   botoes(c, [botao('cv-btn', '', 'Cancelar', fecharDialogo), gerar]);
-  opcaoAmigo(c, t, () => {
-    const x = s.value === '' ? null : comCartoes[Number(s.value)]; if (!x) return null;
-    const k = { oclusoes: x.it.oclusoes || [], modo: x.it.modo || 'ocultaUma' }; ['forma', 'corMasc', 'corAlvo'].forEach(n => { if (x.it[n]) k[n] = x.it[n]; }); return k;
+  opcaoAmigo(c, t, pacote);
+}
+window.compartilharAtual = function () {
+  if (!auth.currentUser) { alert('Entre na sua conta primeiro.'); return; }
+  let data; try { data = JSON.stringify(window.buildTableData()); } catch (e) { alert('Não foi possível ler a tabela.'); return; }
+  if (new Blob([data]).size > 900000) { alert('Esta tabela é grande demais para ser compartilhada (costuma ser por causa de imagens).'); return; }
+  carregarVisual();
+  compartilharTabela({ id: cid(), nome: nomeAtual(), data: data });
+};
+window.importarPorLink = function () {
+  if (!auth.currentUser) { alert('Entre na sua conta primeiro.'); return; }
+  carregarVisual();
+  const c = dialogo('Importar por link');
+  paragrafo(c, 'Cole o link da tabela. Antes de salvar, você vê o que está chegando e escolhe onde guardar.');
+  const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'Cole o link aqui'; c.appendChild(inp);
+  botoes(c, [botao('cv-btn', '', 'Cancelar', fecharDialogo), botao('cv-btn pri', 'file-import', 'Importar', () => {
+    const m = inp.value.match(/#importar=([A-Za-z0-9]{8,40})/); if (!m) { alert('Esse não parece ser um link de tabela do TabeLaLa.'); return; }
+    try { sessionStorage.setItem(KIMP, m[1]); } catch (e) {}
+    fecharDialogo(); verImportacao();
+  })]);
+  setTimeout(() => inp.focus(), 50);
+};
+
+// ===== Contadores que não diminuem (criadas e recebidas) =====
+async function carregaRegistro() {
+  const ref = doc(db, 'users', auth.currentUser.uid), sn = await getDoc(ref);
+  const r = (sn.exists() && sn.data().registro) || {};
+  if (typeof r.criadas !== 'number') {
+    // Primeira vez: parte das tabelas que já existem na conta.
+    const ts = await getDocs(colT()); r.criadas = ts.size;
+    await setDoc(ref, { registro: { criadas: r.criadas } }, { merge: true });
+  }
+  return { criadas: r.criadas, recebidas: r.recebidas || 0, lista: Array.isArray(r.lista) ? r.lista : [] };
+}
+async function registraRecebida(entrada) {
+  const r = await carregaRegistro();
+  await setDoc(doc(db, 'users', auth.currentUser.uid), { registro: { recebidas: increment(1), lista: [entrada].concat(r.lista).slice(0, 20) } }, { merge: true });
+}
+async function baralhoPadrao() {
+  let d = cacheD.find(x => x.nome === 'Padrão' && !paiDe(x));
+  if (d) return d.id;
+  const dk = { nome: 'Padrão', paiId: null, nTabelas: 0, nCartoes: 0, criadoEm: new Date().toISOString() };
+  const id = (await addDoc(colD(), dk)).id; cacheD.push({ id: id, ...dk }); return id;
+}
+function moverCartoes(origem, it) {
+  const c = dialogo('Mover cards para…');
+  const temPadrao = cacheD.some(d => d.nome === 'Padrão' && !paiDe(d));
+  const ops = cacheD.filter(d => d.id !== origem).map(d => [d.id, nomeBaralho(d)]).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
+  if (!temPadrao) ops.unshift(['*', 'Padrão']);
+  if (!ops.length) { paragrafo(c, 'Você só tem este baralho. Crie outro para poder mover.'); botoes(c, [botao('cv-btn', '', 'Fechar', fecharDialogo)]); return; }
+  const s = seletor(c, 'Baralho de destino', ops);
+  const ok = botao('cv-btn pri', 'check', 'Mover', async () => {
+    ok.disabled = true;
+    try {
+      const d = s.value === '*' ? await baralhoPadrao() : s.value;
+      await carregarItens(d);
+      if (cacheI[d].some(x => x.tabelaId === it.tabelaId)) { ok.disabled = false; alert('Esse baralho já tem cards desta tabela.'); return; }
+      const reg = Object.assign({}, it); delete reg.id;
+      await addDoc(colI(d), reg); await deleteDoc(doc(colI(origem), it.id));
+      await Promise.all([carregarItens(d), carregarItens(origem)]);
+      await atualizaContagem(d); await atualizaContagem(origem);
+      fecharDialogo(); render();
+      if (window.toast) window.toast('Cards movidos');
+    } catch (e) { ok.disabled = false; alert('Não foi possível mover agora.'); }
   });
+  botoes(c, [botao('cv-btn', '', 'Cancelar', fecharDialogo), ok]);
 }
 
 // A tabela recebida vem de outra pessoa: tira tudo o que poderia executar código.
@@ -5051,37 +5151,52 @@ async function verImportacao() {
   if (!id || importando) return;
   importando = true;
   const ref = id.startsWith('c:') ? doc(db, 'correio', auth.currentUser.uid, 'cartas', id.slice(2)) : doc(db, 'partilhas', id);
-  const esquece = () => { try { sessionStorage.removeItem(KIMP); } catch (e) {} if (id.startsWith('c:')) deleteDoc(ref).then(checaCorreio).catch(() => {}); };
+  const limpaPendente = () => { try { sessionStorage.removeItem(KIMP); } catch (e) {} };
+  const esquece = async () => { limpaPendente(); if (id.startsWith('c:')) { try { await deleteDoc(ref); } catch (e) {} await checaCorreio(); } };
   try {
     const sn = await getDoc(ref);
-    if (!sn.exists()) { esquece(); alert('Este link não existe mais.'); return; }
+    if (!sn.exists()) { limpaPendente(); alert('Este link não existe mais.'); return; }
     const p = sn.data(), data = limpaDados(p.data), nome = String(p.nome || 'Tabela recebida').slice(0, 60), cartoes = limpaCartoes(p.cartoes, data);
-    await window.abrirModalNuvem();
+    const quem = String(p.nomeDono || p.nomeDe || 'Alguém').slice(0, 40), so = !!(p.soCartoes && cartoes);
+    const noSocial = !$('socView').hidden;
+    if (noSocial) await Promise.all([cacheP ? null : carregarPastas(), cacheT ? null : carregarTabelas()]);
+    else await window.abrirModalNuvem();
     if (!cacheP || !cacheT) return;
     if (cartoes && !cacheD) await carregarBaralhos();
-    const c = dialogo(String(p.nomeDono || 'Alguém').slice(0, 40) + ' enviou uma tabela');
-    paragrafo(c, nome + (cartoes ? ' · com ' + pl(cartoes.oclusoes.length, 'cartão', 'cartões') : ''));
+    const c = dialogo(quem + (so ? ' enviou cards' : cartoes ? ' enviou uma tabela com cards' : ' enviou uma tabela'));
+    const nCards = cartoes ? pl(cartoes.oclusoes.length, 'card', 'cards') : '';
+    paragrafo(c, nome + ' · você está recebendo: ' + (so ? 'só os cards (' + nCards + ')' : cartoes ? 'a tabela e ' + nCards : 'só a tabela'));
     c.appendChild(previaGrande(data));
-    const sp = seletor(c, 'Salvar no caderno', [['', 'Início']].concat(cacheP.map(x => [x.id, trilha(x.id).map(y => y.nome).join(' / ')]).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'))));
-    const sd = cartoes ? seletor(c, 'Baralho dos cartões', [['+', 'Criar baralho novo com o nome da tabela']].concat(cacheD.map(d => [d.id, nomeBaralho(d)]), [['', 'Não importar os cartões']])) : null;
+    const sp = seletor(c, so ? 'Onde guardar a tabela que esses cards usam' : 'Salvar a tabela em', [['', 'Padrão (fora dos cadernos)']].concat(cacheP.map(x => [x.id, trilha(x.id).map(y => y.nome).join(' / ')]).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'))));
+    let sd = null;
+    if (cartoes) {
+      const decks = cacheD.filter(d => !(d.nome === 'Padrão' && !paiDe(d))).map(d => [d.id, nomeBaralho(d)]).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
+      sd = seletor(c, 'Salvar os cards no baralho', [['*', 'Padrão'], ['+', 'Criar baralho novo com o nome da tabela']].concat(decks, so ? [] : [['', 'Não importar os cards']]));
+    }
+    const atualizaSocial = async () => { if (noSocial) { try { await carregaSocial(); } catch (e) {} } };
     const aceitar = botao('cv-btn pri', 'check', 'Aceitar', async () => {
       aceitar.disabled = true;
       const agora = new Date().toISOString(), reg = { nome: nome, data: data, pastaId: sp.value || null, criadoEm: agora, atualizadoEm: agora };
       let tid;
-      try { tid = (await addDoc(colT(), reg)).id; } catch (e) { aceitar.disabled = false; alert('Não foi possível salvar agora. Tente de novo.'); return; }
-      cacheT.push({ id: tid, ...reg }); esquece();
+      try { await carregaRegistro().catch(() => {}); tid = (await addDoc(colT(), reg)).id; } catch (e) { aceitar.disabled = false; alert('Não foi possível salvar agora. Tente de novo.'); return; }
+      cacheT.push({ id: tid, ...reg });
+      try { await registraRecebida({ id: tid, de: quem, quando: agora, cards: cartoes && sd.value ? cartoes.oclusoes.length : 0 }); } catch (e) {}
+      await esquece();
       if (sd && sd.value) {
         try {
           let d = sd.value;
-          if (d === '+') { const dk = { nome: nome, paiId: null, nTabelas: 0, nCartoes: 0, criadoEm: agora }; d = (await addDoc(colD(), dk)).id; cacheD.push({ id: d, ...dk }); }
+          if (d === '*') d = await baralhoPadrao();
+          else if (d === '+') { const dk = { nome: nome, paiId: null, nTabelas: 0, nCartoes: 0, criadoEm: agora }; d = (await addDoc(colD(), dk)).id; cacheD.push({ id: d, ...dk }); }
           await addDoc(colI(d), { tabelaId: tid, ...cartoes, cartoes: {}, criadoEm: agora });
           await carregarItens(d); await atualizaContagem(d);
-        } catch (e) { alert('A tabela foi salva, mas os cartões não puderam ser criados.'); }
+        } catch (e) { alert('A tabela foi salva, mas os cards não puderam ser criados.'); }
       }
-      fecharDialogo(); pastaAtual = reg.pastaId; limpaBusca(); render();
-      if (window.toast) window.toast('Tabela importada');
+      fecharDialogo();
+      if (noSocial) await atualizaSocial(); else { pastaAtual = reg.pastaId; limpaBusca(); render(); }
+      if (window.toast) window.toast(so ? 'Cards importados' : 'Tabela importada');
     });
-    botoes(c, [botao('cv-btn', '', 'Recusar', () => { esquece(); fecharDialogo(); }), aceitar]);
+    botoes(c, [botao('cv-btn', '', 'Agora não', () => { limpaPendente(); fecharDialogo(); }),
+      botao('cv-btn', 'xmark', 'Recusar', async () => { fecharDialogo(); await esquece(); await atualizaSocial(); }), aceitar]);
   } catch (e) {
     alert(e && e.code === 'permission-denied' ? 'Não foi possível abrir o link: o compartilhamento ainda não foi liberado.' : 'Não foi possível abrir o link agora. Recarregue a página para tentar de novo.');
   } finally { importando = false; }
@@ -5135,7 +5250,7 @@ async function aceitaConvite(codigo) {
 }
 // ===== Social e Perfil em tela própria (abre pelo ícone do perfil) =====
 const iniciais = n => (String(n || '?').trim()[0] || '?').toUpperCase();
-let soc = { amigos: [], cartas: [] }, socAZ = true, socRecentes = true, socFiltro = null, socSel = [], socDestino = null, minhaFoto = null;
+let soc = { amigos: [], cartas: [], reg: { criadas: 0, recebidas: 0, lista: [] } }, socAZ = true, socRecentes = true, socFiltro = null, socSel = [], socDestino = null, minhaFoto = null;
 const $q = s => document.querySelector(s);
 function melhorSequencia() {
   let m = 0, c = 0, a = null;
@@ -5155,7 +5270,7 @@ function desenhaPerfil() {
   $('socSub').textContent = pl(soc.amigos.length, 'amigo', 'amigos');
   const st = $('socStats'); st.innerHTML = '';
   [['fire', '#e07a5f', sequencia(meus, ''), 'Ofensiva atual'], ['trophy', '#d4af37', melhorSequencia(), 'Maior sequência'],
-    ['table-cells', '', cacheT ? cacheT.length : 0, 'Tabelas criadas'], ['envelope-open-text', '', soc.cartas.length, 'Tabelas recebidas']].forEach(x => {
+    ['table-cells', '', soc.reg.criadas, 'Tabelas criadas'], ['envelope-open-text', '', soc.reg.recebidas, 'Tabelas recebidas']].forEach(x => {
     const c = document.createElement('div'); c.className = 'stat-cell';
     c.innerHTML = '<div class="stat-ico"' + (x[1] ? ' style="color:' + x[1] + '"' : '') + '>' + icone(x[0]) + '</div><div><div class="stat-num"></div><div class="stat-lbl"></div></div>';
     c.querySelector('.stat-num').textContent = x[2]; c.querySelector('.stat-lbl').textContent = x[3]; st.appendChild(c);
@@ -5259,7 +5374,26 @@ function desenhaCaixa() {
     it.appendChild(mini);
     const meta = document.createElement('div'); meta.className = 'inbox-item-meta'; meta.innerHTML = '<b></b><span></span>';
     meta.firstChild.textContent = m.nome; meta.lastChild.textContent = 'de ' + m.nomeDe + (m.soCartoes ? ' · só cartões' : m.cartoes ? ' · com cartões' : ''); it.appendChild(meta);
-    it.appendChild(botao('btn-clean primary', 'envelope-open', 'Abrir', () => { try { sessionStorage.setItem(KIMP, 'c:' + m.id); } catch (e) {} fecharSocial(); verImportacao(); }));
+    const ac = document.createElement('div'); ac.className = 'inbox-acoes';
+    ac.append(botao('btn-clean primary', 'check', 'Aceitar', () => { try { sessionStorage.setItem(KIMP, 'c:' + m.id); } catch (e) {} verImportacao(); }),
+      botao('btn-clean', 'xmark', 'Recusar', async () => {
+        if (!confirm('Recusar "' + m.nome + '"? Ela vai sair da sua caixa de entrada.')) return;
+        try { await deleteDoc(doc(db, 'correio', eu(), 'cartas', m.id)); await carregaSocial(); } catch (e) { alert('Não foi possível recusar agora.'); }
+      }));
+    it.appendChild(ac);
+    box.appendChild(it);
+  });
+}
+function desenhaRecebidas() {
+  const box = $('socRecebidas'); box.innerHTML = '';
+  const l = soc.reg.lista.map(r => ({ r: r, t: (cacheT || []).find(t => t.id === r.id) })).filter(x => x.t).slice(0, 8);
+  if (!l.length) { box.innerHTML = '<div class="empty-state">As tabelas que você aceitar aparecem aqui.</div>'; return; }
+  l.forEach(({ r, t }) => {
+    const it = document.createElement('div'); it.className = 'inbox-grid-item';
+    let mini; try { mini = previaGrande(t.data); } catch (e) { mini = document.createElement('div'); mini.className = 'pv'; }
+    const meta = document.createElement('div'); meta.className = 'inbox-item-meta'; meta.innerHTML = '<b></b><span></span>';
+    meta.firstChild.textContent = t.nome; meta.lastChild.textContent = 'de ' + r.de + ' · ' + new Date(r.quando).toLocaleDateString('pt-BR') + (r.cards ? ' · com cards' : '');
+    it.append(mini, meta, botao('btn-clean', 'envelope-open', 'Abrir', () => abrirNuvem(t)));
     box.appendChild(it);
   });
 }
@@ -5292,9 +5426,9 @@ function desenhaAmigos() {
   });
 }
 async function carregaSocial() {
-  const [amigos, cartas] = await Promise.all([listaAmigos(), lerCartas(), carregaMinhaFoto()]);
-  soc = { amigos: amigos, cartas: cartas }; marcaCorreio(cartas.length);
-  desenhaPerfil(); desenhaEnvio(); desenhaCaixa(); desenhaAmigos();
+  const [amigos, cartas, reg] = await Promise.all([listaAmigos(), lerCartas(), carregaRegistro().catch(() => soc.reg), carregaMinhaFoto()]);
+  soc = { amigos: amigos, cartas: cartas, reg: reg }; marcaCorreio(cartas.length);
+  desenhaPerfil(); desenhaEnvio(); desenhaCaixa(); desenhaRecebidas(); desenhaAmigos();
 }
 async function abrirSocial() {
   if (!auth.currentUser) return;
@@ -5304,7 +5438,7 @@ async function abrirSocial() {
   try { const a = sessionStorage.getItem(KAMIGO); if (a) { $('socCod').value = a; sessionStorage.removeItem(KAMIGO); socAba('amigos'); } } catch (e) {}
   try {
     if (!hist) await carregarHist();
-    await Promise.all([publicaPerfil(), cacheT ? null : carregarTabelas()]);
+    await Promise.all([publicaPerfil(), cacheT ? null : carregarTabelas(), cacheP ? null : carregarPastas()]);
     await carregaSocial(); atualizaPrevia();
   } catch (e) { $('socCaixa').innerHTML = '<div class="empty-state">Não foi possível carregar. Confira a internet e se as regras sociais foram publicadas.</div>'; }
 }
@@ -5360,14 +5494,14 @@ $('socGerar').onclick = () => {
     } catch (e) { alert('Não foi possível gerar o código agora.'); }
   })]);
 };
-async function opcaoAmigo(c, t, pegaCartoes) {
+async function opcaoAmigo(c, t, pacote) {
   let amigos = []; try { amigos = await listaAmigos(); } catch (e) {}
   if (!amigos.length || !c.isConnected) return;
   const s = seletor(c, 'Ou envie para a caixa de correio de', amigos.map(a => [a.uid, a.nome]));
   const b = botao('cv-btn pri', 'paper-plane', 'Enviar ao amigo', async () => {
     b.disabled = true;
     try {
-      await addDoc(collection(db, 'correio', s.value, 'cartas'), { de: eu(), nomeDe: meuNome(), nome: t.nome, data: t.data, cartoes: pegaCartoes(), criadoEm: new Date().toISOString() });
+      await addDoc(collection(db, 'correio', s.value, 'cartas'), { de: eu(), nomeDe: meuNome(), nome: t.nome, data: t.data, ...pacote(), criadoEm: new Date().toISOString() });
       fecharDialogo(); if (window.toast) window.toast('Tabela enviada');
     } catch (e) { b.disabled = false; alert('Não foi possível enviar agora.'); }
   });
