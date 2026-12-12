@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7a52c9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TabeLaLa">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>TabeLaLa - Monte sua tabela com @enaLaLaPril</title>
 <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Indie+Flower&family=Pacifico&family=Quicksand:wght@400;700&family=Dancing+Script&family=Architects+Daughter&family=Shadows+Into+Light&family=Roboto:wght@400;700&family=Verdana:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
@@ -933,6 +939,34 @@ html.modal-open,body.modal-open{overflow:hidden}
 #authUserBtn{display:none;align-items:center;gap:6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #authLogoutBtn{display:none}
 
+.auth-aceite{display:none;gap:8px;align-items:flex-start;margin:12px 0 0;font-size:.82rem;line-height:1.35}
+.auth-aceite input{width:auto;margin:3px 0 0;flex:none}
+.auth-aceite label{margin:0;font-size:.82rem}
+.auth-aceite a{color:#A98DE2}
+#authOverlay.ativar #authAceiteWrap{display:none!important}
+#termosView{position:fixed;inset:0;z-index:101000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+#termosView[hidden]{display:none}
+.tm-caixa{background:#fff;color:#1f1d24;border-radius:12px;max-width:720px;width:100%;max-height:90vh;display:flex;flex-direction:column;font-family:'Inter',system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+.tm-topo{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #e6e2dc}
+.tm-topo h2{margin:0;flex:1;font-size:1.1rem}
+.tm-topo button{border:1px solid #d9d4cc;background:#fff;border-radius:6px;padding:8px 14px;cursor:pointer;font:500 .85rem 'Inter',system-ui,sans-serif}
+.tm-corpo{overflow:auto;padding:6px 18px 18px;font-size:.9rem;line-height:1.55}
+.tm-corpo h3{margin:18px 0 6px;font-size:.98rem}
+.tm-corpo p{margin:0 0 8px}
+.p-band-conta{display:flex;gap:10px;flex-wrap:wrap;padding:14px 16px;border-top:1px solid var(--ui-line)}
+.p-band-conta .perigo{color:#b3261e;border-color:#e6b8b4}
+.es-nota{border:1px solid var(--ui-line);border-left:4px solid var(--mascara-alvo,#ff7e7e);border-radius:8px;background:var(--cart,#fff);padding:10px 12px;margin:10px 0;font-size:.92rem;white-space:pre-wrap;color:var(--ink)}
+.es-nota b{display:block;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ui-muted);margin-bottom:4px}
+.es-nota-ta,.dlg-campo{width:100%;box-sizing:border-box;margin-top:8px;-webkit-user-select:text;user-select:text}
+.fc-versao{display:block;margin:12px 0 4px;font-weight:600;font-size:.9rem}
+.fc-versao input{display:block;width:100%;max-width:420px;margin-top:6px;padding:9px 11px;border:1px solid var(--ui-line);border-radius:8px;background:var(--cart,#fff);color:var(--ink);font:inherit;-webkit-user-select:text;user-select:text}
+.fc-versao small{display:block;font-weight:400;color:var(--ui-muted);margin-top:4px}
+.fc-notas{margin:12px 0}
+.fc-notas summary{cursor:pointer;font-weight:600;padding:6px 0}
+.fc-nota-lin{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.fc-nota-lin span{flex:0 1 160px;font-size:.8rem;color:var(--ui-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc-nota-lin input{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--ui-line);border-radius:8px;background:var(--cart,#fff);color:var(--ink);font:inherit;-webkit-user-select:text;user-select:text}
+
 .cv-busca{display:flex;gap:8px;flex-wrap:wrap;max-width:940px;margin:0 auto 14px}
 .cv-busca input,.cv-busca select{padding:10px 12px;border:1px solid var(--ui-line);border-radius:10px;background:var(--cart,#fff);color:var(--ink);font:inherit;-webkit-user-select:text;user-select:text}
 .cv-busca input{flex:1 1 220px;min-width:0}
@@ -1653,17 +1687,20 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
     <div id="authCodigoWrap"><label for="authCodigo">Código de acesso</label><input id="authCodigo" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX"><p class="auth-sub" style="margin:8px 0 0;font-size:.8rem">O código vem junto com a sua compra. Cada código vale para uma única conta.</p></div>
     <div id="authEmailWrap"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email"></div>
     <div id="authSenhaWrap"><label for="authSenha">Senha</label><input id="authSenha" type="password" autocomplete="current-password"></div>
+    <div class="auth-aceite" id="authAceiteWrap"><input type="checkbox" id="authAceite"><label for="authAceite">Li e aceito os <a href="#" id="authAceiteLink">termos de uso e a política de privacidade</a>.</label></div>
     <button type="button" class="auth-go" id="authGo">Entrar</button>
     <button type="button" class="auth-link" id="authEsqueci">Esqueci minha senha</button>
+    <button type="button" class="auth-link" id="authTermos">Privacidade e termos de uso</button>
     <button type="button" class="auth-link auth-sair" id="authSairAtivar">Sair desta conta</button>
     <div id="authMsg"></div>
   </div>
 </div>
+<div id="termosView" hidden><div class="tm-caixa"><div class="tm-topo"><h2>Privacidade e termos de uso</h2><button type="button" id="tmFechar">Fechar</button></div><div class="tm-corpo" id="tmCorpo"></div></div></div>
 <div id="adminView" hidden>
   <div class="ad-top"><button onclick="fecharAdmin()"><i class="fas fa-arrow-left"></i> Voltar</button><h2>Acessos</h2></div>
   <div class="ad-corpo">
     <div class="ad-box"><h3>Gerar códigos de acesso</h3>
-      <div class="ad-linha"><label>Quantidade <input id="adQtd" type="number" min="1" max="50" value="5" style="width:70px"></label>
+      <div class="ad-linha"><label>Quantidade <input id="adQtd" type="number" min="1" max="200" value="5" style="width:70px"></label>
       <label>Anotação <input id="adNota" type="text" maxlength="60" placeholder="ex.: lote de dezembro"></label>
       <button class="pri" id="adGerar">Gerar</button></div>
       <p class="ad-aviso">Cada código vale para uma única conta. Mande um código a cada pessoa que comprar.</p></div>
@@ -3772,7 +3809,8 @@ window.addEventListener('load', () => setTimeout(() => { setHeaderMode($('header
 <script>setTimeout(function(){var o=document.getElementById("authOverlay"),w=document.getElementById("authWait");if(o&&w&&o.classList.contains("carregando")){w.textContent="Está demorando. Verifique sua internet e recarregue a página."}},10000);</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import * as FSNS from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, deleteUser, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, increment, collection, addDoc, getDocs, updateDoc, deleteDoc, deleteField, query, orderBy, where, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -3785,7 +3823,12 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+let db;
+try {
+  db = (FSNS.initializeFirestore && FSNS.persistentLocalCache)
+    ? FSNS.initializeFirestore(app, { localCache: FSNS.persistentLocalCache(FSNS.persistentMultipleTabManager ? { tabManager: FSNS.persistentMultipleTabManager() } : {}) })
+    : getFirestore(app);
+} catch (e) { db = getFirestore(app); }
 window.tabelalaAuth = auth;
 window.tabelalaDb = db;
 
@@ -3811,6 +3854,7 @@ function setModo(criar) {
   $('authTabCriar').classList.toggle('on', criar);
   $('authNomeWrap').style.display = criar ? 'block' : 'none';
   $('authCodigoWrap').style.display = criar ? 'block' : 'none';
+  $('authAceiteWrap').style.display = criar ? 'flex' : 'none';
   $('authGo').textContent = criar ? 'Criar conta' : 'Entrar';
   $('authSenha').autocomplete = criar ? 'new-password' : 'current-password';
   msg('');
@@ -3828,7 +3872,7 @@ async function ativarCodigo(user, codigoBruto, nome) {
   b.update(doc(db, 'codigos', codigo), { usado: true, uid: user.uid, email: user.email || '', usadoEm: agora });
   b.set(doc(db, 'acessos', user.uid), { codigo: codigo, criadoEm: agora });
   await b.commit();
-  try { await setDoc(doc(db, 'users', user.uid), nome ? { nome: nome, email: user.email || '', criadoEm: agora } : { email: user.email || '' }, { merge: true }); } catch (e) {}
+  try { await setDoc(doc(db, 'users', user.uid), nome ? { nome: nome, email: user.email || '', criadoEm: agora, aceiteEm: agora } : { email: user.email || '' }, { merge: true }); } catch (e) {}
 }
 async function enviar() {
   if (ativando) return;
@@ -3838,6 +3882,7 @@ async function enviar() {
   const codigo = $('authCodigo').value;
   if (!email || !senha) { msg('Preencha o e-mail e a senha.', 'erro'); return; }
   if (modoCriar && !nome) { msg('Escreva o seu nome.', 'erro'); return; }
+  if (modoCriar && !$('authAceite').checked) { msg('Para criar a conta, aceite os termos de uso e a política de privacidade.', 'erro'); return; }
   if (modoCriar && limpaCodigo(codigo).length !== 12) { msg('Digite o código de acesso completo (12 letras e números).', 'erro'); return; }
   $('authGo').disabled = true; msg('Aguarde...');
   try {
@@ -3948,6 +3993,13 @@ function estiloSeguro(src, dst) {
     const v = src.style && src.style.getPropertyValue(p);
     if (v && !/url\(|expression|javascript/i.test(v)) dst.style.setProperty(p, v);
   });
+  imagemSegura(src, dst);
+}
+function imagemSegura(src, dst) {
+  const bi = (src.style && src.style.getPropertyValue('background-image') || '').trim();
+  if (!/^url\(\s*["']?data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+["']?\s*\)$/i.test(bi)) return;
+  dst.style.setProperty('background-image', bi);
+  ['background-size', 'background-position', 'background-repeat'].forEach(p => { const v = src.style.getPropertyValue(p); if (v && /^[a-z0-9%\s.-]+$/i.test(v)) dst.style.setProperty(p, v); });
 }
 function copiaSegura(no, dst) {
   no.childNodes.forEach(n => {
@@ -4052,7 +4104,7 @@ window.criarMiniatura = function (dataStr) {
         const cell = document.createElement(cab ? 'th' : 'td');
         const t = (c.textContent || '').replace(/\s+/g, ' ').trim();
         cell.textContent = t.length > 16 ? t.slice(0, 15) + '…' : t;
-        cell.style.borderColor = bc;
+        cell.style.borderColor = bc; imagemSegura(c, cell);
         const cb = corOk(cab ? st.headerBgColor : st.bgCells), cf = corOk(cab ? st.headerTextColor : st.textColor);
         if (cb) cell.style.backgroundColor = cb; if (cf) cell.style.color = cf;
         r.appendChild(cell);
@@ -4446,6 +4498,7 @@ async function carregarHist() {
 }
 const pendHist = {}; let tHist = null;
 function enviaHist() {
+  if (window.__excluindo) return;
   const ks = Object.keys(pendHist); if (!ks.length || !auth.currentUser) return;
   const upd = {}; ks.forEach(k => { upd[k] = { n: increment(pendHist[k].n), e: increment(pendHist[k].e) }; delete pendHist[k]; });
   setDoc(doc(db, 'users', auth.currentUser.uid), { historico: upd }, { merge: true }).catch(() => {});
@@ -4573,7 +4626,7 @@ function telaMoverBaralho(box, bc) {
   rec(null, 1);
   box.appendChild(botao('cv-dest', 'xmark', 'Cancelar', () => { moverDeck = null; render(); }));
 }
-const acoesBaralho = d => [['Novo sub-baralho', () => window.novoBaralho(d.id)], ['Mover', () => { moverDeck = d; deckAtual = null; render(); }], ['Renomear', () => renomearBaralho(d)], ['Configurar limites', () => configurarLimites(d)], ['Excluir', () => excluirBaralho(d), true]];
+const acoesBaralho = d => [['Opções', () => opcoesBaralho(d)], ['Novo sub-baralho', () => window.novoBaralho(d.id)], ['Mover', () => { moverDeck = d; deckAtual = null; render(); }], ['Renomear', () => renomearBaralho(d)], ['Excluir', () => excluirBaralho(d), true]];
 async function abrirBaralho(id) {
   deckAtual = id;
   if (!cacheI[id]) { try { await carregarItens(id); } catch (e) { alert('Não foi possível abrir o baralho agora.'); deckAtual = null; } }
@@ -4597,7 +4650,7 @@ function telaBaralho(box, bc, dk) {
   const es = botao('cv-btn pri es-mostrar', total ? 'play' : 'circle-check', total ? 'Estudar agora' : 'Nada para estudar agora', () => window.iniciarEstudo(dk.id));
   es.disabled = !total; capa.appendChild(es);
   const barra = document.createElement('div'); barra.className = 'fc-barra';
-  barra.append(botao('cv-btn', 'plus', 'Adicionar tabela', () => window.adicionarTabelaBaralho()), botao('cv-btn', 'layer-group', 'Novo sub-baralho', () => window.novoBaralho(dk.id)));
+  barra.append(botao('cv-btn', 'plus', 'Adicionar tabela', () => window.adicionarTabelaBaralho()), botao('cv-btn', 'gear', 'Opções', () => opcoesBaralho(dk)), botao('cv-btn', 'layer-group', 'Novo sub-baralho', () => window.novoBaralho(dk.id)));
   capa.appendChild(barra); esq.appendChild(capa);
   if (filhos.length) { rotulo(esq, 'Sub-baralhos'); listaBaralhos(esq, filhos); }
   rotulo(dir, 'Tabelas deste baralho');
@@ -4606,9 +4659,10 @@ function telaBaralho(box, bc, dk) {
     const grade = document.createElement('div'); grade.className = 'cv-grid';
     its.forEach(it => {
       const t = cacheT.find(x => x.id === it.tabelaId), n = (it.oclusoes || []).length;
-      let sub = pl(n, 'cartão', 'cartões') + ' · ' + (it.modo === 'ocultaTodas' ? 'esconde todas' : 'esconde uma');
+      const irmas = its.filter(x => x.tabelaId === it.tabelaId), rot = it.rotulo || (irmas.length > 1 ? 'Versão ' + (irmas.indexOf(it) + 1) : '');
+      let sub = (rot ? rot + ' · ' : '') + pl(n, 'cartão', 'cartões') + ' · ' + (it.modo === 'ocultaTodas' ? 'esconde todas' : 'esconde uma');
       try { if (t && it.forma) { const fm = formaAtual(t.data), a0 = it.forma; if (fm.l !== a0.l || fm.c !== a0.c || (a0.h !== undefined && fm.h !== a0.h)) sub += ' · atenção: a tabela mudou, revise as células'; } } catch (e) {}
-      grade.appendChild(cartaoTab(t ? t.nome : 'Tabela não encontrada', sub, t ? t.data : null, t, () => t && editarItem(dk.id, it),
+      grade.appendChild(cartaoTab((t ? t.nome : 'Tabela não encontrada') + (rot ? ' — ' + rot : ''), sub, t ? t.data : null, t, () => t && editarItem(dk.id, it),
         [...(t ? [['Editar células', () => editarItem(dk.id, it)]] : []), ['Mover para outro baralho', () => moverCartoes(dk.id, it)], ['Remover do baralho', () => removerItem(dk.id, it), true]]));
     });
     dir.appendChild(grade);
@@ -4619,10 +4673,9 @@ window.adicionarTabelaBaralho = function () { escolhaPara = deckAtual; abaAtual 
 window.cancelarEscolha = function () { deckAtual = escolhaPara; escolhaPara = null; abaAtual = 'f'; syncAbas(); render(); };
 function escolherTabela(t) {
   const d = escolhaPara; deckAtual = d; escolhaPara = null; abaAtual = 'f'; syncAbas();
-  if ((cacheI[d] || []).some(i => i.tabelaId === t.id)) { alert('Esta tabela já está no baralho. Use "Editar células" nela.'); render(); return; }
-  mont = { deckId: d, tabelaId: t.id, item: null, sel: new Set(), modo: 'ocultaUma', corMasc: COR_PADRAO.m, corAlvo: COR_PADRAO.a }; render();
+  mont = { deckId: d, tabelaId: t.id, item: null, sel: new Set(), notas: {}, rotulo: '', modo: 'ocultaUma', corMasc: COR_PADRAO.m, corAlvo: COR_PADRAO.a }; render();
 }
-function editarItem(d, it) { deckAtual = d; mont = { deckId: d, tabelaId: it.tabelaId, item: it, sel: new Set(it.oclusoes || []), modo: it.modo || 'ocultaUma', corMasc: hexOk(it.corMasc) ? it.corMasc : COR_PADRAO.m, corAlvo: hexOk(it.corAlvo) ? it.corAlvo : COR_PADRAO.a }; render(); }
+function editarItem(d, it) { deckAtual = d; mont = { deckId: d, tabelaId: it.tabelaId, item: it, sel: new Set(it.oclusoes || []), notas: Object.assign({}, it.notas || {}), rotulo: it.rotulo || '', modo: it.modo || 'ocultaUma', corMasc: hexOk(it.corMasc) ? it.corMasc : COR_PADRAO.m, corAlvo: hexOk(it.corAlvo) ? it.corAlvo : COR_PADRAO.a }; render(); }
 const COR_PADRAO = { m: '#ffeba2', a: '#ff7e7e' };
 const hexOk = c => /^#[0-9a-fA-F]{6}$/.test(c || '');
 function contraste(hex) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1f1d24' : '#ffffff'; }
@@ -4635,7 +4688,8 @@ function telaMontar(box, bc) {
   bc.textContent = 'Toque nas células que vão ficar escondidas';
   if (!t) { vazio(box, 'Tabela não encontrada.'); return; }
   const cel = {}, cont = document.createElement('div'); cont.className = 'fc-cont';
-  const atualiza = () => { cont.textContent = pl(m.sel.size, 'célula escondida', 'células escondidas') + ' = ' + pl(m.sel.size, 'cartão', 'cartões'); };
+  let pintaNotas = null;
+  const atualiza = () => { cont.textContent = pl(m.sel.size, 'célula escondida', 'células escondidas') + ' = ' + pl(m.sel.size, 'cartão', 'cartões'); if (pintaNotas) pintaNotas(); };
   const marca = (td, on) => {
     if (on) { td.dataset.bg0 = td.style.backgroundColor || ''; td.dataset.cor0 = td.style.color || ''; td.classList.add('fc-oc'); td.style.setProperty('background', 'var(--mascara)', 'important'); td.style.setProperty('color', 'var(--mascara-tx)', 'important'); }
     else { td.classList.remove('fc-oc'); td.style.removeProperty('background'); td.style.removeProperty('color'); td.style.backgroundColor = td.dataset.bg0 || ''; td.style.color = td.dataset.cor0 || ''; }
@@ -4651,6 +4705,13 @@ function telaMontar(box, bc) {
   } catch (e) { vazio(box, 'Não foi possível mostrar esta tabela.'); return; }
   const tit = document.createElement('h3'); tit.textContent = t.nome; tit.style.margin = '0 0 4px'; box.appendChild(tit);
   const dica = document.createElement('div'); dica.className = 'cv-sub'; dica.textContent = 'Toque numa célula (inclusive nos cabeçalhos) para escondê-la. Toque de novo para desfazer.'; box.appendChild(dica);
+  const jaTem = (cacheI[m.deckId] || []).filter(x => x.tabelaId === m.tabelaId && (!m.item || x.id !== m.item.id)).length;
+  const lv = document.createElement('label'); lv.className = 'fc-versao';
+  lv.append(document.createTextNode('Nome desta versão (opcional)'));
+  const iv = document.createElement('input'); iv.type = 'text'; iv.maxLength = 60; iv.placeholder = 'Ex.: esconder a explicação'; iv.value = m.rotulo || ''; iv.oninput = () => { m.rotulo = iv.value; };
+  lv.appendChild(iv);
+  if (jaTem) { const nt = document.createElement('small'); nt.textContent = 'Esta tabela já tem ' + pl(jaTem, 'outra versão', 'outras versões') + ' neste baralho. Use um nome para diferenciar.'; lv.appendChild(nt); }
+  box.appendChild(lv);
   const barra = document.createElement('div'); barra.className = 'fc-barra';
   const b2 = document.createElement('button'); b2.className = 'cv-btn'; b2.textContent = 'Limpar escolhas'; b2.onclick = () => { Object.keys(cel).forEach(k => { if (m.sel.has(k)) alterna(k, false); }); atualiza(); };
   barra.appendChild(b2); box.appendChild(barra);
@@ -4661,6 +4722,21 @@ function telaMontar(box, bc) {
     i.oninput = () => { m[chave] = i.value; aplicaCores(v.vista, { m: m.corMasc, a: m.corAlvo }); }; l.appendChild(i); lc.appendChild(l);
   };
   campo('Cor das máscaras', 'corMasc'); campo('Cor da célula que você vai adivinhar', 'corAlvo'); box.appendChild(lc);
+  const dn = document.createElement('details'); dn.className = 'fc-notas';
+  const sm = document.createElement('summary'); sm.textContent = 'Anotações dos cartões (opcional)'; dn.appendChild(sm);
+  const ln = document.createElement('div'); dn.appendChild(ln);
+  pintaNotas = () => {
+    ln.innerHTML = '';
+    if (!m.sel.size) { const p = document.createElement('p'); p.className = 'cv-sub'; p.textContent = 'Escolha células para poder escrever uma anotação para cada uma. Ela aparece quando você clica em "Mostrar resposta".'; ln.appendChild(p); return; }
+    [...m.sel].sort((a, b) => { const x = parseChave(a), y = parseChave(b); return (y.h - x.h) || (x.r - y.r) || (x.c - y.c); }).forEach(k => {
+      const li = document.createElement('div'); li.className = 'fc-nota-lin';
+      const sp = document.createElement('span'); const tx = (cel[k] ? cel[k].td.textContent : '').replace(/\s+/g, ' ').trim(); sp.textContent = tx ? tx.slice(0, 40) : 'Célula ' + k; sp.title = tx;
+      const ip = document.createElement('input'); ip.type = 'text'; ip.maxLength = 800; ip.placeholder = 'Anotação (opcional)'; ip.value = m.notas['n' + k] || '';
+      ip.oninput = () => { m.notas['n' + k] = ip.value; };
+      li.append(sp, ip); ln.appendChild(li);
+    });
+  };
+  box.appendChild(dn); pintaNotas();
   const modos = [['ocultaUma', 'Esconder uma, adivinhar uma', 'Em cada cartão, só a célula da vez fica escondida. As outras marcadas ficam visíveis como pista.'],
                  ['ocultaTodas', 'Esconder todas, adivinhar uma', 'Em cada cartão, todas as células marcadas ficam escondidas, e você tenta lembrar a da vez.']];
   modos.forEach(([v2, nome, desc]) => {
@@ -4682,13 +4758,15 @@ async function salvarMontagem() {
   const oc = [...m.sel].sort((a, b) => { const x = parseChave(a), y = parseChave(b); return (y.h - x.h) || (x.r - y.r) || (x.c - y.c); });
   try {
     const info = montaTabela(t.data), forma = { h: info.nHead, l: info.nLinhas, c: info.nCols };
+    const rotulo = String(m.rotulo || '').trim().slice(0, 60);
+    const notas = {}; oc.forEach(k => { const v = String((m.notas || {})['n' + k] || '').trim(); if (v) notas['n' + k] = v.slice(0, 800); });
     if (m.item) {
       const antigos = m.item.cartoes || {}, manter = {};
       oc.forEach(k => { if (antigos['k' + k]) manter['k' + k] = antigos['k' + k]; });
-      await updateDoc(doc(colI(m.deckId), m.item.id), { modo: m.modo, oclusoes: oc, forma: forma, cartoes: manter, corMasc: m.corMasc, corAlvo: m.corAlvo });
-      Object.assign(m.item, { modo: m.modo, oclusoes: oc, forma: forma, cartoes: manter, corMasc: m.corMasc, corAlvo: m.corAlvo });
+      await updateDoc(doc(colI(m.deckId), m.item.id), { modo: m.modo, oclusoes: oc, forma: forma, cartoes: manter, corMasc: m.corMasc, corAlvo: m.corAlvo, notas: notas, rotulo: rotulo });
+      Object.assign(m.item, { modo: m.modo, oclusoes: oc, forma: forma, cartoes: manter, corMasc: m.corMasc, corAlvo: m.corAlvo, notas: notas, rotulo: rotulo });
     } else {
-      const reg = { tabelaId: m.tabelaId, modo: m.modo, oclusoes: oc, forma: forma, cartoes: {}, corMasc: m.corMasc, corAlvo: m.corAlvo, criadoEm: new Date().toISOString() };
+      const reg = { tabelaId: m.tabelaId, modo: m.modo, oclusoes: oc, forma: forma, cartoes: {}, corMasc: m.corMasc, corAlvo: m.corAlvo, notas: notas, rotulo: rotulo, criadoEm: new Date().toISOString() };
       const r = await addDoc(colI(m.deckId), reg); (cacheI[m.deckId] = cacheI[m.deckId] || []).push({ id: r.id, ...reg });
     }
     await atualizaContagem(m.deckId);
@@ -4697,7 +4775,7 @@ async function salvarMontagem() {
 }
 
 // ===== Estudo (agendamento no estilo do Anki: passos 1m e 10m, intervalo inicial de 1 dia, fácil 4 dias, facilidade 250%) =====
-const CFG = { passos: [1, 10], gradua: 1, facil: 4, bonus: 1.3, duro: 1.2, fator0: 2500, novoIv: 0, minIv: 1, maxIv: 36500, relearn: [10], novosDia: Infinity, revDia: Infinity, aprDia: Infinity };
+const CFG = { passos: [1, 10], gradua: 1, facil: 4, bonus: 1.3, duro: 1.2, fator0: 2500, novoIv: 0, minIv: 1, maxIv: 36500, relearn: [10], novosDia: Infinity, revDia: Infinity };
 let est = null;
 function hoje() { const t = new Date(Date.now() - 4 * 3600000); return Math.floor((t.getTime() - t.getTimezoneOffset() * 60000) / 86400000); }
 // st: {e: 1 aprendendo, 2 revisão, 3 reaprendendo; s: passo; d: vencimento (ms; para revisão, número do dia); i: intervalo em dias; f: facilidade x1000; l: erros; n: repetições}
@@ -4744,20 +4822,23 @@ function cartoesDoBaralho(d) {
   });
   return out;
 }
+// Limite diário do baralho (ou do baralho de cima, se ele não tiver o próprio). Sem opção definida = sem limite.
+function limiteDe(id, campo) {
+  for (let x = (cacheD || []).find(y => y.id === id), g = 0; x && g++ < 30; x = cacheD.find(y => y.id === paiDe(x))) {
+    const v = x.opcoes && x.opcoes[campo]; if (typeof v === 'number' && v >= 0) return v;
+  }
+  return Infinity;
+}
 function fila(d, escolhe) {
   const agora = Date.now(), dia = hoje();
   let apr = [], devRev = [], novos = []; const n = { novos: 0, aprender: 0, rev: 0 };
   // Inclui os sub-baralhos; os limites diários continuam valendo para cada baralho.
   subarvore(d).forEach(id => {
     const c = ctrDia(id).o, todos = cartoesDoBaralho(id);
-    const dkL = (cacheD || []).find(x => x.id === id), L = (dkL && dkL.limites) || {};
-    const limDe = (v, p) => (typeof v === 'number' && isFinite(v) && v >= 0) ? v : p;
-    const limN = limDe(L.novos, CFG.novosDia), limA = limDe(L.aprender, CFG.aprDia), limR = limDe(L.rev, CFG.revDia);
-    let a = todos.filter(x => x.st && (x.st.e === 1 || x.st.e === 3));
-    if (a.length > limA) a = a.slice().sort((x, y) => x.st.d - y.st.d).slice(0, limA);
+    const a = todos.filter(x => x.st && (x.st.e === 1 || x.st.e === 3));
     const r = todos.filter(x => x.st && x.st.e === 2 && x.st.d <= dia);
     const nv = todos.filter(x => !x.st);
-    const qn = Math.min(nv.length, Math.max(0, limN - c.novos)), qr = Math.min(r.length, Math.max(0, limR - c.rev));
+    const qn = Math.min(nv.length, Math.max(0, limiteDe(id, 'novos') - c.novos)), qr = Math.min(r.length, Math.max(0, limiteDe(id, 'rev') - c.rev));
     n.novos += qn; n.aprender += a.length; n.rev += qr;
     apr = apr.concat(a); if (qr) devRev = devRev.concat(r); if (qn) novos = novos.concat(nv);
   });
@@ -4806,6 +4887,7 @@ function telaEstudo(box, bc) {
   if (c) { const q = top.querySelector(!c.st ? '.n-az' : (c.st.e === 2 ? '.n-vd' : '.n-vm')); q.style.textDecoration = 'underline'; q.style.textUnderlineOffset = '4px'; q.style.textDecorationThickness = '2px'; }
   box.appendChild(top);
   if (est.aviso) { const av = document.createElement('div'); av.className = 'cv-banner'; av.textContent = est.aviso; box.appendChild(av); }
+  if (!navigator.onLine) { const of = document.createElement('div'); of.className = 'cv-banner'; of.textContent = 'Sem internet: você pode continuar estudando. As respostas serão enviadas quando a conexão voltar.'; box.appendChild(of); }
   if (!c) {
     const fim = document.createElement('div'); fim.className = 'cv-empty';
     fim.innerHTML = '<div class="es-fim-ico"><i class="fas fa-circle-check"></i></div><div style="font-weight:600;margin:10px 0 16px">Parabéns! Você terminou este baralho por enquanto.</div>';
@@ -4829,6 +4911,8 @@ function telaEstudo(box, bc) {
     }).folha);
   } catch (e) { v.esc.textContent = 'Não foi possível mostrar esta tabela.'; }
   mostraVista(box, v);
+  const notaTxt = (c.it.notas || {})['n' + c.k];
+  if (est.mostrou && notaTxt) { const nb = document.createElement('div'); nb.className = 'es-nota'; const nl = document.createElement('b'); nl.textContent = 'Anotação'; const np = document.createElement('div'); np.textContent = notaTxt; nb.append(nl, np); box.appendChild(nb); }
   if (!est.mostrou) {
     const mb = document.createElement('button'); mb.className = 'cv-btn pri'; mb.classList.add('es-mostrar'); mb.textContent = 'Mostrar resposta'; mb.onclick = () => window.mostrarResposta(); box.appendChild(mb);
   } else {
@@ -4841,8 +4925,23 @@ function telaEstudo(box, bc) {
     });
     box.appendChild(g);
   }
+  box.appendChild(botao('cv-btn es-centro', 'pen', notaTxt ? 'Editar anotação' : 'Adicionar anotação', () => editarNota(c)));
   if (est.ultimo) { const dz = document.createElement('button'); dz.className = 'cv-btn'; dz.classList.add('es-centro', 'es-desfazer'); dz.innerHTML = icone('rotate-left') + ' Desfazer a última resposta'; dz.onclick = () => window.desfazerResposta(); box.appendChild(dz); }
   const at = document.createElement('div'); at.className = 'cv-sub es-atalhos'; at.textContent = 'Atalhos: espaço mostra a resposta (e marca Bom depois); 1, 2, 3 e 4 escolhem o botão; Z desfaz.'; box.appendChild(at);
+}
+function editarNota(c) {
+  const atual = (c.it.notas || {})['n' + c.k] || '';
+  const d = dialogo('Anotação deste cartão');
+  paragrafo(d, 'Ela aparece quando você clicar em "Mostrar resposta", só neste cartão.');
+  const ta = document.createElement('textarea'); ta.className = 'flat-input es-nota-ta'; ta.rows = 5; ta.maxLength = 800; ta.value = atual; d.appendChild(ta);
+  const grava = txt => {
+    const v = txt.trim().slice(0, 800), it = c.it; it.notas = it.notas || {};
+    if (v) it.notas['n' + c.k] = v; else delete it.notas['n' + c.k];
+    updateDoc(doc(colI(c.d), it.id), { ['notas.n' + c.k]: v ? v : deleteField() }).catch(() => alert('Não foi possível salvar a anotação agora. Verifique a internet.'));
+    fecharDialogo(); render();
+  };
+  botoes(d, [botao('cv-btn pri', 'check', 'Salvar', () => grava(ta.value)), ...(atual ? [botao('cv-btn', 'trash', 'Remover', () => grava(''))] : []), botao('cv-btn', '', 'Cancelar', fecharDialogo)]);
+  ta.focus();
 }
 document.addEventListener('keydown', ev => {
   if (!est || document.getElementById('cadView').hidden) return;
@@ -4870,49 +4969,6 @@ async function renomearBaralho(d) {
   const nome = n.trim().slice(0, 60); if (!nome) return;
   try { await updateDoc(doc(colD(), d.id), { nome: nome }); d.nome = nome; } catch (e) { alert('Não foi possível renomear agora.'); }
   render();
-}
-function configurarLimites(d) {
-  const L = d.limites || {};
-  const fundo = document.createElement('div');
-  fundo.style.cssText = 'position:fixed;inset:0;background:rgba(20,10,40,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px';
-  const cx = document.createElement('div');
-  cx.style.cssText = 'background:#fff;color:#2a2233;border-radius:16px;padding:22px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.35);font-family:inherit';
-  const tit = document.createElement('h3'); tit.style.cssText = 'margin:0 0 6px;font-size:1.15rem'; tit.textContent = 'Limites diários — ' + d.nome;
-  const dica = document.createElement('p'); dica.style.cssText = 'margin:0 0 14px;font-size:.82rem;opacity:.75'; dica.textContent = 'Deixe em branco para não ter limite (padrão).';
-  cx.append(tit, dica);
-  const campos = {};
-  [['novos', 'Novos cartões por dia'], ['aprender', 'Cartões a aprender (máximo na fila)'], ['rev', 'Cartões a revisar por dia']].forEach(p => {
-    const lb = document.createElement('label'); lb.style.cssText = 'display:block;font-size:.85rem;font-weight:600;margin:0 0 12px';
-    lb.textContent = p[1];
-    const inp = document.createElement('input'); inp.type = 'number'; inp.min = '0'; inp.step = '1'; inp.placeholder = 'Sem limite';
-    inp.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px 10px;border:1px solid #cfc8da;border-radius:8px;font:inherit;background:#fff;color:#2a2233';
-    if (typeof L[p[0]] === 'number') inp.value = L[p[0]];
-    campos[p[0]] = inp; lb.appendChild(inp); cx.appendChild(lb);
-  });
-  const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px';
-  const mk = (t, estilo) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.cssText = 'padding:9px 14px;border-radius:8px;border:1px solid #cfc8da;background:#fff;color:#2a2233;cursor:pointer;font:inherit;font-weight:600;' + (estilo || ''); return b; };
-  const bLimpa = mk('Sem limites'), bCancela = mk('Cancelar'), bSalva = mk('Salvar', 'background:#7c4dff;border-color:#7c4dff;color:#fff');
-  const fechar = () => { document.removeEventListener('keydown', esc); fundo.remove(); };
-  const esc = ev => { if (ev.key === 'Escape') fechar(); };
-  document.addEventListener('keydown', esc);
-  const gravar = async obj => {
-    const tem = Object.keys(obj).length > 0;
-    try {
-      await updateDoc(doc(colD(), d.id), { limites: tem ? obj : deleteField() });
-      if (tem) d.limites = obj; else delete d.limites;
-    } catch (e) { alert('Não foi possível salvar os limites agora. Verifique a internet.'); return; }
-    fechar(); render();
-  };
-  bLimpa.onclick = () => gravar({});
-  bCancela.onclick = fechar;
-  bSalva.onclick = () => {
-    const obj = {};
-    Object.keys(campos).forEach(k => { const t = String(campos[k].value).trim(); if (t === '') return; const v = Math.floor(Number(t)); if (isFinite(v) && v >= 0) obj[k] = v; });
-    gravar(obj);
-  };
-  fundo.onclick = ev => { if (ev.target === fundo) fechar(); };
-  bar.append(bLimpa, bCancela, bSalva); cx.appendChild(bar); fundo.appendChild(cx); document.body.appendChild(fundo);
-  campos.novos.focus();
 }
 async function excluirBaralho(d) {
   if (filhosDe(d.id).length) { alert('Este baralho tem sub-baralhos. Mova ou exclua os sub-baralhos antes.'); return; }
@@ -5045,6 +5101,18 @@ guardaLink();
 window.addEventListener('hashchange', () => { if (guardaLink() && auth.currentUser && $('authOverlay').hidden) verImportacao(); });
 
 function fecharDialogo() { const d = $('lkFundo'); if (d) d.remove(); }
+function opcoesBaralho(d) {
+  const c = dialogo('Opções de "' + d.nome + '"');
+  paragrafo(c, 'Por padrão não há limite: você estuda todos os cartões disponíveis. Se quiser, limite quantos aparecem por dia. Deixe em branco para não limitar. Os sub-baralhos usam o mesmo limite, a não ser que tenham o próprio.');
+  const o = d.opcoes || {};
+  const campo = (rot, v) => { const l = document.createElement('label'); l.textContent = rot; const i = document.createElement('input'); i.type = 'number'; i.min = '0'; i.max = '100000'; i.placeholder = 'Sem limite'; i.value = typeof v === 'number' ? v : ''; i.className = 'flat-input dlg-campo'; l.appendChild(i); c.appendChild(l); return i; };
+  const iN = campo('Cartões novos por dia', o.novos), iR = campo('Revisões por dia', o.rev);
+  const lido = i => { const t = i.value.trim(); if (t === '') return null; const n = parseInt(t, 10); return isNaN(n) || n < 0 ? null : Math.min(n, 100000); };
+  botoes(c, [botao('cv-btn pri', 'check', 'Salvar', async () => {
+    const op = { novos: lido(iN), rev: lido(iR) };
+    try { await updateDoc(doc(colD(), d.id), { opcoes: op }); d.opcoes = op; fecharDialogo(); render(); } catch (e) { alert('Não foi possível salvar agora.'); }
+  }), botao('cv-btn', '', 'Cancelar', fecharDialogo)]);
+}
 function dialogo(titulo) {
   fecharDialogo();
   const f = document.createElement('div'); f.id = 'lkFundo'; f.className = 'lk-fundo';
@@ -5190,6 +5258,11 @@ function limpaCartoes(k, data) {
   const info = montaTabela(data), reg = { oclusoes: oc, modo: k.modo === 'ocultaTodas' ? 'ocultaTodas' : 'ocultaUma', forma: { h: info.nHead, l: info.nLinhas, c: info.nCols } };
   if (hexOk(k.corMasc)) reg.corMasc = k.corMasc;
   if (hexOk(k.corAlvo)) reg.corAlvo = k.corAlvo;
+  if (typeof k.rotulo === 'string' && k.rotulo.trim()) reg.rotulo = k.rotulo.trim().slice(0, 60);
+  if (k.notas && typeof k.notas === 'object') {
+    const nn = {}; Object.keys(k.notas).forEach(ch => { if (/^nh?\d+_\d+$/.test(ch) && typeof k.notas[ch] === 'string' && oc.includes(ch.slice(1))) nn[ch] = k.notas[ch].slice(0, 800); });
+    if (Object.keys(nn).length) reg.notas = nn;
+  }
   return reg;
 }
 let importando = false;
@@ -5263,6 +5336,7 @@ window.addEventListener('hashchange', () => { if (guardaConvite() && auth.curren
 const diasEstudados = () => Object.keys(hist || {}).filter(k => hist[k].n > 0).sort().slice(-400);
 function hojeK() { const t = new Date(Date.now() - 4 * 3600000); return chaveDia(new Date(t.getFullYear(), t.getMonth(), t.getDate(), 12)); }
 async function publicaPerfil() {
+  if (window.__excluindo) return;
   try { if (!hist) await carregarHist(); await setDoc(doc(db, 'perfis', eu()), { nome: meuNome(), dias: diasEstudados(), hoje: ((hist || {})[hojeK()] || {}).n || 0, diaHoje: hojeK() }, { merge: true }); } catch (e) {}
 }
 let tPerfil = null;
@@ -5323,6 +5397,11 @@ function desenhaPerfil() {
     c.querySelector('.stat-num').textContent = x[2]; c.querySelector('.stat-lbl').textContent = x[3]; st.appendChild(c);
   });
   const g = $('socHeat'); g.innerHTML = ''; mapaAnual(g, desenhaPerfil);
+  if (!$('socConta')) {
+    const b = document.createElement('div'); b.id = 'socConta'; b.className = 'p-band-conta';
+    b.append(botao('btn-clean', 'shield-halved', 'Privacidade e termos', () => window.abrirTermos()), botao('btn-clean perigo', 'trash', 'Excluir minha conta e meus dados', () => window.excluirConta()));
+    $('secPerfil').appendChild(b);
+  }
 }
 function setAv(el, nome, foto) {
   if (!el) return;
@@ -5395,7 +5474,7 @@ async function cartoesDaTabela(t) {
   await Promise.all(cacheD.filter(d => !cacheI[d.id]).map(d => carregarItens(d.id)));
   const l = []; cacheD.forEach(d => (cacheI[d.id] || []).forEach(it => { if (it.tabelaId === t.id) l.push({ d: d, it: it }); })); return l;
 }
-const pacoteCartoes = it => { const k = { oclusoes: it.oclusoes || [], modo: it.modo || 'ocultaUma' }; ['forma', 'corMasc', 'corAlvo'].forEach(n => { if (it[n]) k[n] = it[n]; }); return k; };
+const pacoteCartoes = it => { const k = { oclusoes: it.oclusoes || [], modo: it.modo || 'ocultaUma' }; ['forma', 'corMasc', 'corAlvo', 'notas', 'rotulo'].forEach(n => { if (it[n]) k[n] = it[n]; }); return k; };
 function atualizaPrevia() {
   const slot = $('socPrev'); socSel = socSel.filter(id => (cacheT || []).some(t => t.id === id));
   slot.innerHTML = ''; slot.classList.toggle('filled', socSel.length > 0);
@@ -5555,12 +5634,83 @@ async function opcaoAmigo(c, t, pacote) {
   botoes(c, [b]);
 }
 
+// ===== Privacidade, termos e exclusão de conta =====
+const CONTATO_TXT = 'pelas redes sociais @enaLaLaPril';
+const TERMOS = [
+  ['Quem somos', ['O TabeLaLa é um editor de tabelas com cadernos, flashcards e recursos para estudar. É mantido por Priscila da Silva Oliveira ("nós"). Para qualquer assunto deste texto, fale conosco ' + CONTATO_TXT + '.']],
+  ['Quais dados guardamos', ['Seu e-mail, seu nome de exibição e, se você escolher, uma foto de perfil.', 'Sua senha é guardada de forma protegida pelo Firebase Authentication, serviço do Google. Nós não conseguimos ver a sua senha.', 'O que você cria no site: tabelas, cadernos, pastas, baralhos de flashcards, anotações, progresso de estudo (dias estudados e acertos) e configurações de aparência.', 'Seus amigos e as tabelas que você enviou ou recebeu, e os links de compartilhamento que você criou.', 'O código de acesso que você usou no cadastro e a data em que aceitou estes termos.']],
+  ['Para que usamos', ['Apenas para fazer o site funcionar: entrar na conta, guardar e sincronizar o que você cria, controlar quem tem acesso e permitir os recursos sociais. Não vendemos seus dados e não usamos para publicidade.']],
+  ['Quem pode ver o quê', ['Seus cadernos, tabelas e baralhos são privados: só você os vê.', 'Seus amigos veem o seu nome, a sua foto e a sua ofensiva (dias estudados). Você só é amigo de quem trocou um código de amizade com você, e pode desfazer a amizade quando quiser.', 'Quem tem um link de compartilhamento criado por você, e já tem acesso ao site, consegue abrir a tabela compartilhada. Compartilhe apenas o que você quer mostrar.', 'O que você envia a um amigo fica na caixa de correio dele. Depois que ele aceita, é uma cópia dele.']],
+  ['Onde os dados ficam', ['Os dados ficam nos serviços do Google Firebase (autenticação e banco de dados), que podem funcionar em servidores fora do Brasil. O Google trata esses dados de acordo com os termos dele.']],
+  ['Seus direitos e como excluir a conta', ['Você pode pedir acesso, correção ou exclusão dos seus dados. A exclusão pode ser feita por você mesma, a qualquer momento, em Social & Perfil > "Excluir minha conta e meus dados". Ela apaga as suas tabelas, cadernos, baralhos, progresso, amizades, caixa de correio, links compartilhados e perfil.', 'O que você já enviou a amigos continua com eles.', 'O código de acesso é de uso único. Ao excluir a conta, o código continua marcado como usado (sem o seu e-mail) para que não seja reutilizado, e um novo código não é fornecido automaticamente: para voltar a usar o site será preciso um novo acesso.', 'Para exercer os demais direitos da LGPD (Lei 13.709/2018), fale conosco ' + CONTATO_TXT + '.']],
+  ['Uso do site', ['O acesso é pessoal e intransferível: a conta e o código não podem ser compartilhados, vendidos nem emprestados.', 'Você é responsável pelo conteúdo que coloca no site e deve ter o direito de usá-lo. Não use o TabeLaLa para conteúdo ilegal, ofensivo ou que viole direitos de outras pessoas.', 'Podemos suspender o acesso de quem descumprir estas regras ou usar o site de forma abusiva.', 'O site é oferecido como está, e fazemos o possível para mantê-lo funcionando e seguro, mas não garantimos que ficará sempre disponível ou livre de erros. Guarde fora do site o que for muito importante.']],
+  ['Menores de idade', ['O site é voltado a pessoas com 18 anos ou mais. Quem for menor deve usar com autorização de um responsável.']],
+  ['Mudanças', ['Podemos atualizar este texto. Quando a mudança for importante, vamos avisar no próprio site.', 'Última atualização: dezembro de 2026.']]
+];
+window.abrirTermos = function () {
+  const c = $('tmCorpo'); c.innerHTML = '';
+  TERMOS.forEach(([t, ps]) => { const h = document.createElement('h3'); h.textContent = t; c.appendChild(h); ps.forEach(x => { const p = document.createElement('p'); p.textContent = x; c.appendChild(p); }); });
+  $('termosView').hidden = false; c.scrollTop = 0;
+};
+$('tmFechar').onclick = () => { $('termosView').hidden = true; };
+$('authTermos').onclick = () => window.abrirTermos();
+$('authAceiteLink').onclick = ev => { ev.preventDefault(); window.abrirTermos(); };
+
+async function apagaDocs(q) {
+  const sn = await getDocs(q), refs = []; sn.forEach(x => refs.push(x.ref));
+  for (let i = 0; i < refs.length; i += 400) { const b = writeBatch(db); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); }
+}
+async function apagaTudoDe(uid) {
+  const U = (...p) => collection(db, 'users', uid, ...p);
+  const bs = await getDocs(U('baralhos')), ids = []; bs.forEach(x => ids.push(x.id));
+  for (const id of ids) await apagaDocs(collection(db, 'users', uid, 'baralhos', id, 'itens'));
+  await apagaDocs(U('baralhos')); await apagaDocs(U('tabelas')); await apagaDocs(U('pastas'));
+  await apagaDocs(collection(db, 'correio', uid, 'cartas'));
+  await apagaDocs(query(collection(db, 'partilhas'), where('dono', '==', uid)));
+  await apagaDocs(query(collection(db, 'convites'), where('uid', '==', uid)));
+  await apagaDocs(query(collection(db, 'amizades'), where('uids', 'array-contains', uid)));
+  await deleteDoc(doc(db, 'perfis', uid)).catch(() => {});
+  await deleteDoc(doc(db, 'users', uid)).catch(() => {});
+  let cod = null; try { const a = await getDoc(doc(db, 'acessos', uid)); if (a.exists()) cod = a.data().codigo; } catch (e) {}
+  if (cod) await updateDoc(doc(db, 'codigos', cod), { email: '(conta excluída)' }).catch(() => {});
+  await deleteDoc(doc(db, 'acessos', uid)).catch(() => {});
+}
+window.excluirConta = function () {
+  const u = auth.currentUser; if (!u) return;
+  if (window.tabelalaAdmin) { alert('A conta de administradora não pode ser excluída por aqui.'); return; }
+  const c = dialogo('Excluir minha conta e meus dados');
+  paragrafo(c, 'Isto apaga de forma definitiva as suas tabelas, cadernos, pastas, baralhos e progresso, os seus amigos, a sua caixa de correio, os links que você compartilhou e o seu perfil. Não dá para desfazer. O que você já enviou a amigos continua com eles.');
+  paragrafo(c, 'Atenção: o seu código de acesso é de uso único e já foi usado. Se você excluir a conta, não receberá um código novo automaticamente. Para voltar a usar o site, será preciso um novo acesso.');
+  const campo = (rot, tipo, ph) => { const l = document.createElement('label'); l.textContent = rot; const i = document.createElement('input'); i.type = tipo; i.placeholder = ph || ''; i.className = 'flat-input dlg-campo'; i.autocomplete = tipo === 'password' ? 'current-password' : 'off'; l.appendChild(i); c.appendChild(l); return i; };
+  const iSenha = campo('Sua senha', 'password'), iConf = campo('Para confirmar, digite EXCLUIR', 'text', 'EXCLUIR');
+  const st = document.createElement('p'); st.className = 'cv-sub'; c.appendChild(st);
+  let ocupado = false;
+  const ok = botao('cv-btn pri', 'trash', 'Excluir definitivamente', async () => {
+    if (ocupado) return;
+    if (iConf.value.trim().toUpperCase() !== 'EXCLUIR') { st.textContent = 'Digite EXCLUIR para confirmar.'; return; }
+    if (!iSenha.value) { st.textContent = 'Digite a sua senha.'; return; }
+    ocupado = true; ok.disabled = true; st.textContent = 'Conferindo a senha...';
+    try { await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, iSenha.value)); }
+    catch (e) { st.textContent = 'Senha incorreta.'; ocupado = false; ok.disabled = false; return; }
+    window.__excluindo = true; st.textContent = 'Apagando os seus dados... não feche a página.';
+    try {
+      await apagaTudoDe(u.uid);
+      try { Object.keys(localStorage).filter(k => k.indexOf(u.uid) >= 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      await deleteUser(u);
+      alert('Sua conta e os seus dados foram excluídos.'); location.reload();
+    } catch (e) { window.__excluindo = false; st.textContent = 'Não foi possível concluir a exclusão. Verifique a internet e tente de novo.'; ocupado = false; ok.disabled = false; }
+  });
+  botoes(c, [ok, botao('cv-btn', '', 'Cancelar', fecharDialogo)]);
+};
+
 async function temAcesso(user) {
+  const kc = 'tabeLaLaAcesso:' + user.uid, guarda = v => { try { if (v) localStorage.setItem(kc, v); else localStorage.removeItem(kc); } catch (e) {} };
   let admin = false;
   try { admin = (await getDoc(doc(db, 'admins', user.uid))).exists(); } catch (e) {}
   window.tabelalaAdmin = admin;
-  if (admin) return true;
-  try { return (await getDoc(doc(db, 'acessos', user.uid))).exists(); } catch (e) { return false; }
+  if (admin) { guarda('a'); return true; }
+  try { const ok = (await getDoc(doc(db, 'acessos', user.uid))).exists(); guarda(ok ? '1' : ''); return ok; }
+  catch (e) { let v = null; try { v = localStorage.getItem(kc); } catch (x) {} if (v) { if (v === 'a') window.tabelalaAdmin = true; return true; } return false; }
 }
 async function aoEntrar(user) {
   $('authOverlay').classList.remove('carregando');
@@ -5601,6 +5751,10 @@ async function aoEntrar(user) {
   }
 }
 onAuthStateChanged(auth, user => { if (criando) return; aoEntrar(user); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const reg = () => navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
+}
 
 // ===== Painel de acessos (só para a administradora) =====
 let listaCod = [];
@@ -5670,7 +5824,7 @@ window.abrirAdmin = async function () {
 };
 window.fecharAdmin = function () { $('adminView').hidden = true; document.body.style.overflow = ''; };
 $('adGerar').onclick = async () => {
-  const n = Math.max(1, Math.min(50, parseInt($('adQtd').value, 10) || 1)), nota = $('adNota').value.trim().slice(0, 60), agora = new Date().toISOString();
+  const n = Math.max(1, Math.min(200, parseInt($('adQtd').value, 10) || 1)), nota = $('adNota').value.trim().slice(0, 60), agora = new Date().toISOString();
   $('adGerar').disabled = true;
   try {
     const b = writeBatch(db); const novos = [];
