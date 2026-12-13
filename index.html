@@ -3991,7 +3991,7 @@ const OK_TAGS = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, SUP: 1, SUB: 1, BR: 1, SPA
 function estiloSeguro(src, dst) {
   ['color', 'background-color', 'font-weight', 'font-style', 'text-decoration', 'text-align', 'font-size', 'width', 'min-width'].forEach(p => {
     const v = src.style && src.style.getPropertyValue(p);
-    if (v && !/url\(|expression|javascript/i.test(v)) dst.style.setProperty(p, v);
+    if (v && !/url\(|expression|javascript/i.test(v)) dst.style.setProperty(p, v, src.style.getPropertyPriority(p));
   });
   imagemSegura(src, dst);
 }
@@ -4107,6 +4107,7 @@ window.criarMiniatura = function (dataStr) {
         cell.style.borderColor = bc; imagemSegura(c, cell);
         const cb = corOk(cab ? st.headerBgColor : st.bgCells), cf = corOk(cab ? st.headerTextColor : st.textColor);
         if (cb) cell.style.backgroundColor = cb; if (cf) cell.style.color = cf;
+        if (!cab) { const pb = c.style && c.style.getPropertyValue('background-color'), pc = c.style && c.style.getPropertyValue('color'); const okc = x => /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%\/]+\))$/i.test((x || '').trim()); if (pb && okc(pb)) cell.style.setProperty('background-color', pb, 'important'); if (pc && okc(pc)) cell.style.setProperty('color', pc, 'important'); }
         r.appendChild(cell);
       });
     });
@@ -4691,8 +4692,8 @@ function telaMontar(box, bc) {
   let pintaNotas = null;
   const atualiza = () => { cont.textContent = pl(m.sel.size, 'célula escondida', 'células escondidas') + ' = ' + pl(m.sel.size, 'cartão', 'cartões'); if (pintaNotas) pintaNotas(); };
   const marca = (td, on) => {
-    if (on) { td.dataset.bg0 = td.style.backgroundColor || ''; td.dataset.cor0 = td.style.color || ''; td.classList.add('fc-oc'); td.style.setProperty('background', 'var(--mascara)', 'important'); td.style.setProperty('color', 'var(--mascara-tx)', 'important'); }
-    else { td.classList.remove('fc-oc'); td.style.removeProperty('background'); td.style.removeProperty('color'); td.style.backgroundColor = td.dataset.bg0 || ''; td.style.color = td.dataset.cor0 || ''; }
+    if (on) { td.dataset.bg0 = td.style.backgroundColor || ''; td.dataset.bg0p = td.style.getPropertyPriority('background-color'); td.dataset.cor0 = td.style.color || ''; td.dataset.cor0p = td.style.getPropertyPriority('color'); td.classList.add('fc-oc'); td.style.setProperty('background', 'var(--mascara)', 'important'); td.style.setProperty('color', 'var(--mascara-tx)', 'important'); }
+    else { td.classList.remove('fc-oc'); td.style.removeProperty('background'); td.style.removeProperty('color'); if (td.dataset.bg0) td.style.setProperty('background-color', td.dataset.bg0, td.dataset.bg0p || ''); if (td.dataset.cor0) td.style.setProperty('color', td.dataset.cor0, td.dataset.cor0p || ''); }
   };
   const alterna = (k, forca) => { const marcar = forca === undefined ? !m.sel.has(k) : forca; if (marcar) m.sel.add(k); else m.sel.delete(k); marca(cel[k].td, marcar); };
   const v = criaVista(); aplicaCores(v.vista, { m: m.corMasc, a: m.corAlvo });
