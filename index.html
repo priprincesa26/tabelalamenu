@@ -1049,7 +1049,21 @@ html.modal-open,body.modal-open{overflow:hidden}
 .es-folha.es-ajusta table td,.es-folha.es-ajusta table th{white-space:normal!important;overflow-wrap:break-word;min-width:0!important;max-width:none!important}
 .es-folha.es-ajusta img{max-width:100%;height:auto}
 #cadView .es-folha.es-quebra table td,#cadView .es-folha.es-quebra table th{overflow-wrap:anywhere}
-.es-escala-btn{margin-left:14px;vertical-align:middle}
+.es-escala-btn{margin:0}
+#cvEstudo{flex:1 1 480px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+#cvEstudo[hidden]{display:none}
+.cv-top:has(#cvEstudo:not([hidden])) .cv-tabs{flex:0 0 auto}
+.es-cab,.es-linha{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+#cvEstudo .pg-trilho{background:var(--hd-soft)}
+#cvEstudo>:not(.es-cab):not(.es-linha):not(.es-escala-painel){width:min(520px,100%)}
+#cvEstudo .pg-txt,#cvEstudo .pg-txt b{color:var(--hd-fg)}
+#cvEstudo .es-top{margin:0;padding:5px 16px;border-radius:99px;background:var(--cart,#fff);color:var(--ink);gap:16px}
+#cvEstudo .es-escala-painel{margin:0}
+#cvEstudo .es-escala-painel input{accent-color:var(--hd-fg)}
+#cadView .es-fixo{position:sticky;top:-14px;z-index:5;padding:8px 0;background:var(--fundo,var(--ui-soft))}
+#cadView .es-fixo>*{margin-top:0;margin-bottom:0}
+#cadView .es-fixo>.es-mostrar{display:flex;margin-left:auto;margin-right:auto}
+@media (max-width:800px){#cvEstudo{order:6;flex-basis:100%}}
 .es-escala-painel{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 10px}
 .es-escala-painel[hidden]{display:none}
 .es-escala-painel input{width:min(320px,60vw);accent-color:var(--acento)}
@@ -2206,6 +2220,7 @@ background:var(--fundo);color:var(--ink);color-scheme:light}
         <button type="button" class="icon-btn-header menu-trigger" onclick="gaveta(true)" title="Pastas" aria-label="Abrir pastas"><i class="fas fa-bars"></i></button>
         <h2>Estudos</h2>
         <div class="cv-tabs"><button id="cvTabC" class="on" onclick="mudaAba('c')"><i class="fas fa-book-open"></i>Cadernos</button><button id="cvTabF" onclick="mudaAba('f')"><i class="fas fa-clone"></i>Flashcards</button></div>
+        <div id="cvEstudo" hidden></div>
         <span class="ac" id="acC">
             <button class="cv-pri" id="cloudNovaPasta" onclick="novaPastaNuvem()"><i class="fas fa-folder-plus"></i><span>Novo caderno</span></button>
             <button class="cv-pri" onclick="salvarNuvem(true)"><i class="fas fa-cloud-arrow-up"></i><span>Salvar tabela atual aqui</span></button>
@@ -4400,6 +4415,7 @@ function renderArvore() {
 function render() {
   const box = $('cloudList'), bc = $('cloudCrumb');
   box.innerHTML = ''; bc.innerHTML = '';
+  $('cvEstudo').innerHTML = ''; $('cvEstudo').hidden = true;
   box.className = abaAtual === 'f' && (est || mont) ? 'largo' : '';
   document.querySelector('.cv-nav').style.display = '';
   $('cvUp').style.display = 'none';
@@ -4940,16 +4956,19 @@ window.desfazerResposta = function () {
 };
 function telaEstudo(box, bc) {
   const dk = (cacheD || []).find(x => x.id === est.deckId);
-  bc.textContent = 'Estudando: ' + (dk ? dk.nome : '');
-  document.getElementById('cvUp').style.display = '';
+  const barraCima = document.getElementById('cvEstudo'); barraCima.innerHTML = ''; barraCima.hidden = false;
+  document.querySelector('.cv-nav').style.display = 'none';
+  const cabEst = document.createElement('div'); cabEst.className = 'es-cab';
+  const nomeEst = document.createElement('span'); nomeEst.textContent = 'Estudando: ' + (dk ? dk.nome : '');
+  cabEst.append(botao('', 'arrow-left', 'Voltar', () => window.subirNivel()), nomeEst); barraCima.appendChild(cabEst);
   const f = fila(est.deckId).n, c = est.atual;
-  box.appendChild(barraProgresso(progresso(est.deckId)));
+  barraCima.appendChild(barraProgresso(progresso(est.deckId)));
   const top = document.createElement('div'); top.className = 'es-top';
   top.innerHTML = '<span><b class="n-az"></b> novos</span><span><b class="n-vm"></b> a aprender</span><span><b class="n-vd"></b> a revisar</span>';
   top.querySelector('.n-az').textContent = f.novos; top.querySelector('.n-vm').textContent = f.aprender; top.querySelector('.n-vd').textContent = f.rev;
   if (c) { const q = top.querySelector(!c.st ? '.n-az' : (c.st.e === 2 ? '.n-vd' : '.n-vm')); q.style.textDecoration = 'underline'; q.style.textUnderlineOffset = '4px'; q.style.textDecorationThickness = '2px'; }
-  box.appendChild(top);
-  if (c) controleEscala(top, box);
+  const linha = document.createElement('div'); linha.className = 'es-linha'; linha.appendChild(top); barraCima.appendChild(linha);
+  if (c) controleEscala(linha, barraCima);
   if (est.aviso) { const av = document.createElement('div'); av.className = 'cv-banner'; av.textContent = est.aviso; box.appendChild(av); }
   if (!navigator.onLine) { const of = document.createElement('div'); of.className = 'cv-banner'; of.textContent = 'Sem internet: você pode continuar estudando. As respostas serão enviadas quando a conexão voltar.'; box.appendChild(of); }
   if (!c) {
@@ -4975,23 +4994,26 @@ function telaEstudo(box, bc) {
     }).folha);
   } catch (e) { v.esc.textContent = 'Não foi possível mostrar esta tabela.'; }
   mostraVista(box, v);
+  // Os botões ficam acima da tabela; os de responder acompanham a rolagem.
+  const acima = el => box.insertBefore(el, v.vista);
+  const fixo = el => { const f = document.createElement('div'); f.className = 'es-fixo'; f.appendChild(el); acima(f); };
   const notaTxt = (c.it.notas || {})['n' + c.k];
   if (est.mostrou && notaTxt) { const nb = document.createElement('div'); nb.className = 'es-nota'; const nl = document.createElement('b'); nl.textContent = 'Anotação'; const np = document.createElement('div'); np.textContent = notaTxt; nb.append(nl, np); box.appendChild(nb); }
   if (!est.mostrou) {
-    const mb = document.createElement('button'); mb.className = 'cv-btn pri'; mb.classList.add('es-mostrar'); mb.textContent = 'Mostrar resposta'; mb.onclick = () => window.mostrarResposta(); box.appendChild(mb);
+    const mb = document.createElement('button'); mb.className = 'cv-btn pri'; mb.classList.add('es-mostrar'); mb.textContent = 'Mostrar resposta'; mb.onclick = () => window.mostrarResposta(); fixo(mb);
   } else {
-    if (todas) { const tg = document.createElement('button'); tg.className = 'cv-btn'; tg.classList.add('es-centro'); tg.innerHTML = est.semMasc ? icone('eye-slash') + ' Cobrir as máscaras de novo' : icone('eye') + ' Tirar todas as máscaras'; tg.onclick = () => { est.semMasc = !est.semMasc; render(); }; box.appendChild(tg); }
+    if (todas) { const tg = document.createElement('button'); tg.className = 'cv-btn'; tg.classList.add('es-centro'); tg.innerHTML = est.semMasc ? icone('eye-slash') + ' Cobrir as máscaras de novo' : icone('eye') + ' Tirar todas as máscaras'; tg.onclick = () => { est.semMasc = !est.semMasc; render(); }; acima(tg); }
     const agora = Date.now(), dia = hoje(), g = document.createElement('div'); g.className = 'es-resp';
     ['De novo', 'Difícil', 'Bom', 'Fácil'].forEach((nome, ix) => {
       const b = document.createElement('button'); b.className = 'es-r' + (ix + 1);
       b.innerHTML = '<span></span><small></small>'; b.firstChild.textContent = nome; b.lastChild.textContent = rotuloIv(agenda(c.st, ix + 1, agora, dia), agora, dia);
       b.onclick = () => window.responder(ix + 1); g.appendChild(b);
     });
-    box.appendChild(g);
+    fixo(g);
   }
-  box.appendChild(botao('cv-btn es-centro', 'pen', notaTxt ? 'Editar anotação' : 'Adicionar anotação', () => editarNota(c)));
-  if (est.ultimo) { const dz = document.createElement('button'); dz.className = 'cv-btn'; dz.classList.add('es-centro', 'es-desfazer'); dz.innerHTML = icone('rotate-left') + ' Desfazer a última resposta'; dz.onclick = () => window.desfazerResposta(); box.appendChild(dz); }
-  const at = document.createElement('div'); at.className = 'cv-sub es-atalhos'; at.textContent = 'Atalhos: espaço mostra a resposta (e marca Bom depois); 1, 2, 3 e 4 escolhem o botão; Z desfaz.'; box.appendChild(at);
+  acima(botao('cv-btn es-centro', 'pen', notaTxt ? 'Editar anotação' : 'Adicionar anotação', () => editarNota(c)));
+  if (est.ultimo) { const dz = document.createElement('button'); dz.className = 'cv-btn'; dz.classList.add('es-centro', 'es-desfazer'); dz.innerHTML = icone('rotate-left') + ' Desfazer a última resposta'; dz.onclick = () => window.desfazerResposta(); acima(dz); }
+  const at = document.createElement('div'); at.className = 'cv-sub es-atalhos'; at.textContent = 'Atalhos: espaço mostra a resposta (e marca Bom depois); 1, 2, 3 e 4 escolhem o botão; Z desfaz.'; acima(at);
 }
 function editarNota(c) {
   const atual = (c.it.notas || {})['n' + c.k] || '';
