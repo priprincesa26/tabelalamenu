@@ -1048,6 +1048,11 @@ html.modal-open,body.modal-open{overflow:hidden}
 .es-folha.es-ajusta table{width:100%!important;max-width:100%}
 .es-folha.es-ajusta table td,.es-folha.es-ajusta table th{white-space:normal!important;overflow-wrap:break-word;min-width:0!important;max-width:none!important}
 .es-folha.es-ajusta img{max-width:100%;height:auto}
+#cadView .es-folha.es-quebra table td,#cadView .es-folha.es-quebra table th{overflow-wrap:anywhere}
+.es-escala-btn{margin-left:14px;vertical-align:middle}
+.es-escala-painel{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 10px}
+.es-escala-painel[hidden]{display:none}
+.es-escala-painel input{width:min(320px,60vw);accent-color:var(--acento)}
 @media (max-width:700px){.es-folha.es-ajusta table td,.es-folha.es-ajusta table th{padding:8px 6px!important}}
 .fc-pick{cursor:pointer}.fc-pick:hover{outline:2px dashed var(--ink);outline-offset:-2px}
 .fc-oc{box-shadow:inset 0 0 0 2px rgba(0,0,0,.6)}
@@ -4134,35 +4139,61 @@ function criaVista() {
   ext.appendChild(esc); vista.appendChild(ext);
   return { vista: vista, ext: ext, esc: esc };
 }
+// Escala escolhida pela pessoa: vale para todas as tabelas e fica salva neste aparelho.
+let escalaTab = 1;
+try { const g = parseFloat(localStorage.getItem('tabeLaLaEscala')); if (g >= 0.5 && g <= 2) escalaTab = g; } catch (e) {}
+function controleEscala(barra, box) {
+  const b = botao('cv-btn es-escala-btn', 'magnifying-glass', 'Ajustar escala');
+  const pn = document.createElement('div'); pn.className = 'es-escala-painel'; pn.hidden = !(est && est.painelEscala);
+  const r = document.createElement('input'); r.type = 'range'; r.min = 50; r.max = 200; r.step = 5; r.value = Math.round(escalaTab * 100); r.setAttribute('aria-label', 'Escala das tabelas');
+  const n = document.createElement('b'); n.textContent = r.value + '%';
+  const muda = v => {
+    escalaTab = v / 100; r.value = v; n.textContent = v + '%';
+    try { localStorage.setItem('tabeLaLaEscala', escalaTab); } catch (e) {}
+    if (vistaAtual) encaixar(vistaAtual);
+  };
+  r.oninput = () => muda(+r.value);
+  b.onclick = () => { pn.hidden = !pn.hidden; if (est) est.painelEscala = !pn.hidden; };
+  pn.append(r, n, botao('cv-btn', '', 'Padrão', () => muda(100)));
+  barra.appendChild(b); box.appendChild(pn);
+}
 function encaixar(v) {
   if (!v || !v.vista.isConnected) return;
   const folha = v.esc.firstElementChild, tab = folha && folha.querySelector('table'); if (!tab) return;
   // Volta ao formato original antes de medir (a tela pode ter mudado de tamanho ou de orientação).
   const topoCels = tab.rows[0] ? [...tab.rows[0].cells] : [];
   [tab, ...topoCels].forEach(el => { if (el.dataset.larg === undefined) el.dataset.larg = el.style.width; el.style.width = el.dataset.larg; });
-  folha.classList.remove('es-ajusta'); v.esc.style.width = ''; v.vista.style.width = ''; v.vista.style.marginLeft = '';
+  folha.classList.remove('es-ajusta', 'es-quebra'); v.esc.style.width = ''; v.vista.style.width = ''; v.vista.style.marginLeft = '';
   let W = v.esc.offsetWidth, H = v.esc.offsetHeight; if (!W || !H) return;
-  let cw = v.vista.clientWidth; const topo = v.vista.getBoundingClientRect().top;
+  let cw = v.vista.clientWidth; const rolado = v.vista.closest('.cv-main'), topo = v.vista.getBoundingClientRect().top + (rolado ? rolado.scrollTop : 0);
   const disp = Math.max(220, window.innerHeight - topo - 150);
   let s = Math.max(0.15, Math.min(cw / W, disp / H, 3));
   // Tabela grande: usa toda a largura da tela e cresce só para baixo, sem rolagem para o lado.
-  const main = v.vista.closest('.cv-main');
-  if (s < 1 && main) {
+  const main = v.vista.closest('.cv-main'), grande = s < 1;
+  if (main && (grande || escalaTab > 1)) {
     const larg = main.clientWidth - 16, mr = main.getBoundingClientRect(), pr = v.vista.parentElement.getBoundingClientRect();
     v.vista.style.width = larg + 'px'; v.vista.style.marginLeft = (mr.left + 8 - pr.left) + 'px';
     cw = v.vista.clientWidth;
-    if (W > cw) {
-      // O texto quebra dentro das células; as colunas mantêm a proporção escolhida na criação.
-      const larguras = topoCels.map(c => parseFloat(c.dataset.larg) || 0), soma = larguras.reduce((a, b) => a + b, 0);
-      if (soma) topoCels.forEach((c, i) => { if (larguras[i]) c.style.width = (larguras[i] / soma * 100) + '%'; });
-      folha.classList.add('es-ajusta');
-      const nCols = topoCels.reduce((a, c) => a + c.colSpan, 0);
-      W = Math.max(cw, nCols * 105); v.esc.style.width = W + 'px';
-      const real = tab.offsetWidth + 32;
-      if (real > W) { W = real; v.esc.style.width = W + 'px'; }
-    }
-    s = Math.min(cw / W, 1.4); H = v.esc.offsetHeight;
   }
+  // O texto quebra dentro das células; as colunas mantêm a proporção escolhida na criação.
+  const reflui = largura => {
+    const larguras = topoCels.map(c => parseFloat(c.dataset.larg) || 0), soma = larguras.reduce((a, b) => a + b, 0);
+    if (soma) topoCels.forEach((c, i) => { if (larguras[i]) c.style.width = (larguras[i] / soma * 100) + '%'; });
+    folha.classList.add('es-ajusta'); W = largura; v.esc.style.width = W + 'px';
+    const real = tab.offsetWidth + 32;
+    if (real > W) { W = real; v.esc.style.width = W + 'px'; }
+  };
+  if (grande) {
+    if (W > cw) reflui(Math.max(cw, topoCels.reduce((a, c) => a + c.colSpan, 0) * 105));
+    s = Math.min(cw / W, 1.4);
+  }
+  const alvo = s * escalaTab;
+  if (escalaTab <= 1 || W * alvo <= cw) s = alvo;
+  else {
+    // Aumentar além da largura: o texto quebra mais e a tabela cresce só para baixo.
+    folha.classList.add('es-quebra'); reflui(Math.floor(cw / alvo)); s = Math.min(cw / W, alvo);
+  }
+  H = v.esc.offsetHeight;
   v.esc.style.transform = 'scale(' + s + ')';
   v.ext.style.width = Math.floor(W * s) + 'px'; v.ext.style.height = Math.ceil(H * s) + 'px';
 }
@@ -4918,6 +4949,7 @@ function telaEstudo(box, bc) {
   top.querySelector('.n-az').textContent = f.novos; top.querySelector('.n-vm').textContent = f.aprender; top.querySelector('.n-vd').textContent = f.rev;
   if (c) { const q = top.querySelector(!c.st ? '.n-az' : (c.st.e === 2 ? '.n-vd' : '.n-vm')); q.style.textDecoration = 'underline'; q.style.textUnderlineOffset = '4px'; q.style.textDecorationThickness = '2px'; }
   box.appendChild(top);
+  if (c) controleEscala(top, box);
   if (est.aviso) { const av = document.createElement('div'); av.className = 'cv-banner'; av.textContent = est.aviso; box.appendChild(av); }
   if (!navigator.onLine) { const of = document.createElement('div'); of.className = 'cv-banner'; of.textContent = 'Sem internet: você pode continuar estudando. As respostas serão enviadas quando a conexão voltar.'; box.appendChild(of); }
   if (!c) {
