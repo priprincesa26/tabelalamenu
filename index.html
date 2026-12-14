@@ -1044,7 +1044,7 @@ html.modal-open,body.modal-open{overflow:hidden}
 .cv-btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
 .fc-barra{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .fc-wrap{overflow-x:auto;background:#fff;border:1px solid var(--ui-line);border-radius:8px;padding:10px}
-.fc-tab td,.fc-tab th{vertical-align:top}
+.fc-tab td,.fc-tab th{vertical-align:middle}
 .fc-pick{cursor:pointer}.fc-pick:hover{outline:2px dashed var(--ink);outline-offset:-2px}
 .fc-oc{box-shadow:inset 0 0 0 2px rgba(0,0,0,.6)}
 .fc-cont{margin:10px 2px;font-weight:600}
@@ -3987,12 +3987,16 @@ window.salvarNuvem = async function (nova) {
 };
 
 // ---------- helpers de tabela (seguros: só copiam formatação simples) ----------
-const OK_TAGS = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, SUP: 1, SUB: 1, BR: 1, SPAN: 1, MARK: 1, DIV: 1, P: 1 };
+const OK_TAGS = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, SUP: 1, SUB: 1, BR: 1, SPAN: 1, MARK: 1, DIV: 1, P: 1, CENTER: 1 };
 function estiloSeguro(src, dst) {
-  ['color', 'background-color', 'font-weight', 'font-style', 'text-decoration', 'text-align', 'font-size', 'width', 'min-width'].forEach(p => {
+  ['color', 'background-color', 'font-weight', 'font-style', 'text-decoration', 'text-align', 'vertical-align', 'font-size', 'width', 'min-width'].forEach(p => {
     const v = src.style && src.style.getPropertyValue(p);
     if (v && !/url\(|expression|javascript/i.test(v)) dst.style.setProperty(p, v, src.style.getPropertyPriority(p));
   });
+  const al = (src.getAttribute('align') || (src.tagName === 'CENTER' ? 'center' : '')).toLowerCase();
+  if (/^(left|center|right|justify)$/.test(al) && !dst.style.textAlign) dst.style.textAlign = al;
+  const va = (src.getAttribute('valign') || '').toLowerCase();
+  if (/^(top|middle|bottom)$/.test(va) && !dst.style.verticalAlign) dst.style.verticalAlign = va;
   imagemSegura(src, dst);
 }
 function imagemSegura(src, dst) {
@@ -4129,9 +4133,17 @@ function criaVista() {
 function encaixar(v) {
   if (!v || !v.vista.isConnected) return;
   const W = v.esc.offsetWidth, H = v.esc.offsetHeight; if (!W || !H) return;
-  const cw = v.vista.clientWidth, topo = v.vista.getBoundingClientRect().top;
+  v.vista.style.width = ''; v.vista.style.marginLeft = '';
+  let cw = v.vista.clientWidth; const topo = v.vista.getBoundingClientRect().top;
   const disp = Math.max(220, window.innerHeight - topo - 150);
-  const s = Math.max(0.15, Math.min(cw / W, disp / H, 3));
+  let s = Math.max(0.15, Math.min(cw / W, disp / H, 3));
+  // Tabela grande: não encolhe para caber na altura. Usa a largura toda e rola; os botões ficam abaixo dela.
+  const main = v.vista.closest('.cv-main');
+  if (s < 1 && main) {
+    const larg = main.clientWidth - 24, mr = main.getBoundingClientRect(), pr = v.vista.parentElement.getBoundingClientRect();
+    v.vista.style.width = larg + 'px'; v.vista.style.marginLeft = (mr.left + 12 - pr.left) + 'px';
+    cw = v.vista.clientWidth; s = Math.max(1, Math.min(cw / W, 1.4));
+  }
   v.esc.style.transform = 'scale(' + s + ')';
   v.ext.style.width = Math.ceil(W * s) + 'px'; v.ext.style.height = Math.ceil(H * s) + 'px';
 }
